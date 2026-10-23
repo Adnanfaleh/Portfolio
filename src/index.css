@@ -521,8 +521,93 @@ body { background: hsl(var(--background)); }
 .reveal-delay-1 { animation-delay: .12s; }
 .reveal-delay-2 { animation-delay: .22s; }
 @keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+.hero-orbit { animation: orbit-drift 18s ease-in-out infinite; transform-origin: 50% 50%; }
+.hero-orbit::before,
+.hero-orbit::after {
+  content: '';
+  position: absolute;
+  height: 7px;
+  width: 7px;
+  border-radius: 9999px;
+  background: hsl(var(--accent));
+  box-shadow: 0 0 0 5px hsl(var(--accent) / .08);
+}
+.hero-orbit::before {
+  left: 8%;
+  top: 52%;
+  animation: orbit-dot-one 9s ease-in-out infinite;
+}
+.hero-orbit::after {
+  right: 11%;
+  bottom: 18%;
+  height: 5px;
+  width: 5px;
+  background: hsl(var(--primary));
+  box-shadow: 0 0 0 5px hsl(var(--primary) / .08);
+  animation: orbit-dot-two 11s ease-in-out infinite;
+}
+.hero-photo-frame { animation: photo-float 6s ease-in-out infinite; }
+@keyframes orbit-drift {
+  0%, 100% { transform: rotate(-1deg) scale(1); }
+  50% { transform: rotate(1deg) scale(1.015); }
+}
+@keyframes photo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes orbit-dot-one {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(18px, -14px); }
+}
+@keyframes orbit-dot-two {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-14px, 12px); }
+}
+.interactive-button {
+  transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s ease, background-color .25s ease;
+}
+.interactive-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -16px hsl(var(--foreground) / .65);
+}
+.interactive-button:active { transform: translateY(-1px) scale(.98); }
+.interactive-link { transition: transform .2s ease, color .2s ease; }
+.interactive-link:hover { transform: translateX(3px); color: hsl(var(--foreground)); }
 .project-card { transition: transform .28s ease, border-color .28s ease, background-color .28s ease; }
 .project-card:hover { transform: translateY(-4px); border-color: hsl(var(--primary) / .45); }
+.support-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.support-card:hover { transform: translateY(-3px); border-color: hsl(var(--primary) / .4); box-shadow: 0 14px 28px -24px hsl(var(--foreground) / .7); }
+.scroll-reveal-ready .scroll-reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1);
+}
+.scroll-reveal-ready .scroll-reveal.support-card {
+  transition: opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1), border-color .25s ease, box-shadow .25s ease;
+}
+.scroll-reveal-ready .scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.scroll-reveal-ready .scroll-reveal.is-visible.project-card:hover {
+  transform: translateY(-4px);
+}
+.scroll-reveal-ready .scroll-reveal.is-visible.support-card:hover {
+  transform: translateY(-3px);
+  border-color: hsl(var(--primary) / .4);
+  box-shadow: 0 14px 28px -24px hsl(var(--foreground) / .7);
+}
+.experience-item:nth-child(2) { transition-delay: .08s; }
+.experience-item:nth-child(3) { transition-delay: .16s; }
+.experience-item:nth-child(4) { transition-delay: .24s; }
+.project-card:nth-child(2) { transition-delay: .08s; }
+.project-card:nth-child(3) { transition-delay: .16s; }
+.project-card:nth-child(4) { transition-delay: .24s; }
+.project-card:nth-child(5) { transition-delay: .32s; }
+.support-card:nth-child(2) { transition-delay: .08s; }
+.support-card:nth-child(3) { transition-delay: .16s; }
+.support-card:nth-child(4) { transition-delay: .24s; }
+.support-card:nth-child(5) { transition-delay: .32s; }
 .nav-link { transition: color .2s ease; }
 .nav-link:hover { color: hsl(var(--primary)); }
 .focus-ring:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; }
@@ -533,6 +618,12 @@ body { background: hsl(var(--background)); }
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
+  }
+  .scroll-reveal-ready .scroll-reveal,
+  .scroll-reveal-ready .scroll-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
