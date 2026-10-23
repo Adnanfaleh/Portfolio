@@ -106,7 +106,7 @@ function Home() {
                 <div className="absolute inset-0 grid place-items-center rounded-full border-2 border-dashed border-primary/35 p-10 text-center">
                 </div>
                 <img
-                  src="/profile.JPG"
+                  src="/Profile.png"
                   className="relative h-full w-full rounded-full object-cover object-[center_65%]"
                   onError={(event) => {
                     event.currentTarget.hidden = true;
