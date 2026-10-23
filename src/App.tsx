@@ -45,7 +45,7 @@ function Home() {
       observer.disconnect();
       document.documentElement.classList.remove('scroll-reveal-ready');
     };
-  }, []);
+  }, [activeFilter]);
   const projects = [
     { title: 'Metal Tracker', category: 'Product', icon: Smartphone, stack: 'Flutter · iOS · Android', color: 'mint', copy: 'A focused investing companion for tracking gold and silver. Keeps buy and sell history alongside live prices, portfolio valuation, profit and loss, and savings performance.', href: 'https://github.com/Adnanfaleh/Metals_Tracker' },
     { title: 'Google Cloud AI Technical Agent', category: 'Cloud + AI', icon: Cloud, stack: 'Google ADK · Gemini · Cloud Run · IAM', color: 'blue', copy: 'A task-delegating, multi-agent technical assistant. Built around scoped IAM permissions, deployed to Cloud Run, and instrumented for monitoring.' },
