@@ -70,7 +70,7 @@ export const ITEMS: Item[] = [
     },
   },
   {
-    id: 'eartech', type: 'experience', mark: '02', title: 'EARTECH', role: 'Technical Support and Training',
+    id: 'eartech', site: ['eartechit.com', 'https://www.eartechit.com/'], type: 'experience', mark: '02', title: 'EARTECH', role: 'Technical Support and Training',
     dates: 'May 2025 — Present', short: 'May 2025 — now', place: 'Remote · Frisco, TX',
     skills: ['Azure', 'Google Cloud', 'Django', 'Azure DevOps', 'Moodle', 'Python'],
     summary: 'Support, hosting and training for a distributed team: I run open-source systems on Azure, maintain a customised Moodle, plan delivery in Azure DevOps, and teach the team Google Cloud every month.',
