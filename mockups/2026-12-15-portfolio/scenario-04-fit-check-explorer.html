@@ -378,52 +378,128 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
   .tab{padding:0 10px;font-size:13px}
 }
 
-/* ── Motion layer: rings orbit, balls drift, stars twinkle ── */
+
+/* ══ Motion & hover layer ══════════════════════════════════════════ */
 @keyframes spin{to{rotate:360deg}}
 @keyframes spin-rev{to{rotate:-360deg}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes halo{0%,100%{box-shadow:0 0 0 0 hsl(var(--accent)/.35)}50%{box-shadow:0 0 0 7px hsl(var(--accent)/0)}}
-@keyframes halo-p{0%,100%{box-shadow:0 0 0 0 hsl(var(--primary)/.35)}50%{box-shadow:0 0 0 7px hsl(var(--primary)/0)}}
-@keyframes drift{0%{transform:translate(0,0)}25%{transform:translate(18px,-22px)}50%{transform:translate(-10px,-40px)}75%{transform:translate(-24px,-14px)}100%{transform:translate(0,0)}}
-@keyframes twinkle{0%,62%,100%{transform:scale(1) rotate(0)}72%{transform:scale(1.45) rotate(72deg)}84%{transform:scale(.88) rotate(144deg)}}
-@keyframes sheen{0%,70%{transform:translateX(-120%)}100%{transform:translateX(220%)}}
+@keyframes breathe{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.14);opacity:.15}}
+@keyframes twinkle{0%,58%,100%{transform:scale(1) rotate(0)}70%{transform:scale(1.5) rotate(72deg)}84%{transform:scale(.85) rotate(144deg)}}
+@keyframes sparkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%,55%{opacity:1;transform:scale(1) rotate(90deg)}}
+@keyframes sheen{0%,65%{transform:translateX(-140%)}100%{transform:translateX(260%)}}
+@keyframes rise-l{from{opacity:0;transform:translateY(.55em) rotate(6deg)}to{opacity:1;transform:none}}
 @keyframes pop-in{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
 @keyframes badge-in{from{opacity:0;transform:translateY(4px) scale(.92)}to{opacity:1;transform:none}}
-.orbit,.ask .rings,.contact .rings{translate:var(--px,0) var(--py,0);transition:translate .6s var(--ease-out)}
-.orbit{animation:spin 70s linear infinite}
-.ask .rings{animation:spin-rev 55s linear infinite}
-.contact .rings{animation:spin 80s linear infinite}
-.orbit::before,.ask .rings::before,.contact .rings::before{border-style:dashed;animation:spin-rev 40s linear infinite}
-.orbit i{animation:halo 3.2s ease-in-out infinite}
-.orbit i:nth-child(2){animation-name:halo-p;animation-delay:1.1s}
-.ask .rings i{animation:halo 3.6s ease-in-out infinite}
-.contact .rings i{position:absolute;border-radius:50%}
-.contact .rings i:nth-child(1){left:50%;top:-5px;width:10px;height:10px;background:#e4c283;box-shadow:0 0 14px #e4c28399}
-.contact .rings i:nth-child(2){right:12%;bottom:16%;width:7px;height:7px;background:hsl(168 41% 54%)}
-.contact .rings i:nth-child(3){left:-5px;top:50%;width:9px;height:9px;background:hsl(14 72% 62%);box-shadow:0 0 12px hsl(14 72% 62%/.6)}
-.motes{position:absolute;inset:0;pointer-events:none;translate:calc(var(--px,0) * -.6) calc(var(--py,0) * -.6);transition:translate .8s var(--ease-out)}
-.motes span{position:absolute;border-radius:50%;opacity:.55;animation:drift 18s ease-in-out infinite}
-.motes span:nth-child(1){left:8%;top:30%;width:6px;height:6px;background:hsl(var(--primary))}
-.motes span:nth-child(2){left:38%;top:78%;width:4px;height:4px;background:hsl(var(--accent));animation-duration:22s;animation-delay:-6s}
-.motes span:nth-child(3){left:56%;top:18%;width:5px;height:5px;background:hsl(var(--primary)/.7);animation-duration:26s;animation-delay:-3s}
-.motes span:nth-child(4){left:72%;top:64%;width:7px;height:7px;background:hsl(var(--accent)/.7);animation-duration:20s;animation-delay:-11s}
-.motes span:nth-child(5){left:88%;top:36%;width:4px;height:4px;background:hsl(var(--primary));animation-duration:24s;animation-delay:-15s}
-.motes span:nth-child(6){left:24%;top:12%;width:3px;height:3px;background:hsl(var(--accent));animation-duration:17s;animation-delay:-8s}
-.halo-ph{position:relative;display:grid;place-items:center;width:128px;height:128px;animation:bob 6s ease-in-out infinite}
-.halo-ph::before{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px dashed hsl(var(--primary)/.45);animation:spin 24s linear infinite}
-.halo-ph .sat{position:absolute;inset:0;animation:spin 9s linear infinite}
-.halo-ph .sat::after{content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:hsl(var(--accent));box-shadow:0 0 0 4px hsl(var(--accent)/.15)}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@keyframes nudge{0%,100%{translate:0 0}50%{translate:0 3px}}
+
+/* intro: text left, orbit stage right — nothing sits on top of the rings */
+.intro{padding:44px 0 32px;overflow:hidden}
+.intro .intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:32px;align-items:center}
+.intro-text h1{font-size:clamp(2.8rem,6vw,4.8rem);line-height:.95;letter-spacing:-.065em}
+.split .ch{display:inline-block;animation:rise-l .7s var(--ease) both;animation-delay:calc(var(--i) * 45ms + .1s)}
+.intro-text .lede{margin:16px 0 22px;max-width:36rem}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.stage-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.stage{--size:480px;position:relative;width:var(--size);height:var(--size);perspective:900px}
+.stage>*{transition:transform .5s var(--ease-out)}
+.track{position:absolute;left:50%;top:50%;border-radius:50%;translate:-50% -50%;border:1px solid hsl(var(--primary)/.2);transform:rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg))}
+.t1{width:calc(var(--size)*.52);height:calc(var(--size)*.52)}
+.t2{width:calc(var(--size)*.74);height:calc(var(--size)*.74);border-style:dashed;border-color:hsl(var(--primary)/.28)}
+.t3{width:calc(var(--size)*.96);height:calc(var(--size)*.96)}
+.rot{position:absolute;inset:0;animation:spin var(--dur) linear infinite}
+.s1{--dur:38s}.s2{--dur:56s;animation-name:spin-rev}.s3{--dur:84s}
+.orb{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)))}
+.t1 .orb{--r:calc(var(--size)*.26)}.t2 .orb{--r:calc(var(--size)*.37)}.t3 .orb{--r:calc(var(--size)*.48)}
+.orb>*{position:absolute;left:0;top:0;translate:-50% -50%}
+.planet{background:none;border:0;padding:6px;cursor:pointer;border-radius:999px}
+.planet span{display:block;white-space:nowrap;padding:6px 12px;border-radius:999px;border:1px solid hsl(var(--border));background:hsl(var(--card));color:hsl(var(--fg));font:600 12.5px/1 'Manrope';box-shadow:0 8px 18px -14px hsl(var(--fg)/.6);animation:spin-rev var(--dur) linear infinite;transition:background-color .2s,color .2s,border-color .2s,scale .25s var(--ease-out)}
+.s2 .planet span{animation-name:spin}
+.planet:hover span,.planet:focus-visible span,.planet.hot span{background:hsl(var(--primary));color:hsl(var(--pfg));border-color:hsl(var(--primary));scale:1.12}
+.planet.on span{background:hsl(var(--primary));color:hsl(var(--pfg));border-color:hsl(var(--primary))}
+.stage:hover .rot,.stage:hover .planet span,.stage:focus-within .rot,.stage:focus-within .planet span{animation-play-state:paused}
+.ball{display:block;border-radius:50%;width:10px;height:10px}
+.b-coral{background:hsl(var(--accent));box-shadow:0 0 0 5px hsl(var(--accent)/.14),0 0 16px hsl(var(--accent)/.5)}
+.b-teal{width:8px;height:8px;background:hsl(var(--primary));box-shadow:0 0 0 5px hsl(var(--primary)/.14)}
+.b-gold{width:7px;height:7px;background:#e4c283;box-shadow:0 0 12px #e4c283}
+.comet{display:block;width:46px;height:4px;border-radius:999px;background:linear-gradient(90deg,hsl(var(--accent)/0),hsl(var(--accent)));transform:rotate(calc(var(--a) + 90deg))}
+.s2 .comet{transform:rotate(calc(var(--a) - 90deg))}
+.core{position:absolute;left:50%;top:50%;width:calc(var(--size)*.37);height:calc(var(--size)*.37);translate:-50% -50%;animation:bob 6s ease-in-out infinite}
+.core img{position:relative;width:100%;height:100%;border-radius:50%;object-fit:cover;border:8px solid hsl(var(--card));box-shadow:0 0 0 1px hsl(var(--border)),0 26px 60px -34px hsl(218 28% 16%/.7)}
+.core .glow{position:absolute;inset:-14px;border-radius:50%;border:2px solid hsl(var(--primary)/.5);animation:breathe 3.6s ease-in-out infinite}
+.sparks{position:absolute;inset:0;pointer-events:none}
+.spark{position:absolute;width:16px;height:16px;color:#e4c283;animation:sparkle 3.2s ease-in-out infinite}
+.spark svg{width:100%;height:100%;display:block}
+.sp1{left:4%;top:12%}.sp2{right:6%;top:6%;width:11px;height:11px;color:hsl(var(--accent));animation-delay:-.8s}
+.sp3{right:2%;bottom:22%;animation-delay:-1.6s}.sp4{left:10%;bottom:6%;width:12px;height:12px;color:hsl(var(--primary));animation-delay:-2.3s}
+.sp5{left:46%;top:-2%;width:10px;height:10px;animation-delay:-1.1s}.sp6{left:-2%;top:52%;width:10px;height:10px;color:hsl(var(--accent));animation-delay:-2.8s}
+.now{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 18px 8px 10px;border-radius:999px;border:1px solid hsl(var(--primary)/.35);background:hsl(var(--card));color:hsl(var(--fg));font-size:13.5px;cursor:pointer;box-shadow:0 10px 26px -20px hsl(var(--fg)/.6)}
+.now-star{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:hsl(var(--primary));color:#e4c283}
+.now-star svg{animation:twinkle 3.4s ease-in-out infinite}
+.now-k{font:500 10.5px 'DM Mono';letter-spacing:.12em;text-transform:uppercase;color:hsl(var(--primary))}
+.now-v{font-weight:600}.now-v b{font-weight:800}
+.now::after,.badge-top::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(100deg,transparent,hsl(0 0% 100%/.45),transparent);transform:translateX(-140%);animation:sheen 4.6s ease-in-out infinite;pointer-events:none}
 .badge-top{position:relative;overflow:hidden;animation:badge-in .4s var(--ease-out) both}
-.badge-top::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(100deg,transparent,hsl(0 0% 100%/.38),transparent);transform:translateX(-120%);animation:sheen 4.5s ease-in-out infinite;pointer-events:none}
 .badge-top svg{animation:twinkle 3.4s ease-in-out infinite;transform-origin:50% 55%}
-.role .r-icon{transition:transform .25s var(--ease-out)}
-.role:hover .r-icon{transform:translateY(-2px) rotate(-8deg)}
+
+/* fit panel: a small orbit in its empty corner */
+.ask .mini{position:absolute;right:44px;top:34px;width:150px;height:150px;border-radius:50%;border:1px solid hsl(var(--primary)/.18);pointer-events:none}
+.ask .mini::before{content:"";position:absolute;inset:28px;border-radius:50%;border:1px dashed hsl(var(--primary)/.3)}
+.mspin{position:absolute;inset:0;animation:spin 14s linear infinite}.mspin.rev{inset:28px;animation:spin-rev 9s linear infinite}
+.mspin i{position:absolute;border-radius:50%}
+.mspin i:nth-child(1){left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;background:hsl(var(--accent));box-shadow:0 0 12px hsl(var(--accent)/.6)}
+.mspin i:nth-child(2){left:-4px;top:60%;width:7px;height:7px;background:hsl(var(--primary))}
+.mspin i:nth-child(3){right:8%;bottom:6%;width:6px;height:6px;background:#e4c283}
+.mspin.rev i:nth-child(1){width:8px;height:8px;margin-left:-4px;top:-4px;background:hsl(var(--primary))}
+.mspin.rev i:nth-child(2){left:auto;right:-3px;top:50%;width:6px;height:6px;background:hsl(var(--accent))}
+.burst{position:fixed;left:0;top:0;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:60}
+
+/* contact: rings live in the empty bottom-left corner */
+.contact .rings{left:-150px;right:auto;top:auto;bottom:-190px;width:380px;height:380px;animation:spin 60s linear infinite}
+.contact .rings::before{border-style:dashed;animation:spin-rev 30s linear infinite}
+.contact .rings i{position:absolute;border-radius:50%}
+.contact .rings i:nth-child(1){left:50%;top:-5px;width:10px;height:10px;background:#e4c283;box-shadow:0 0 14px #e4c283}
+.contact .rings i:nth-child(2){right:-4px;top:50%;width:8px;height:8px;background:hsl(168 41% 54%)}
+.contact .rings i:nth-child(3){left:14%;top:14%;width:7px;height:7px;background:hsl(14 72% 62%);box-shadow:0 0 12px hsl(14 72% 62%/.6)}
+
+/* header scroll progress */
+.progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,hsl(var(--primary)),hsl(var(--accent)));transform-origin:left;transform:scaleX(0)}
+
+/* hover on every button: lift, fill sweep, magnetic pull, ripple on press */
+.pill,.icon-btn,.search-btn,.now{position:relative;overflow:hidden;isolation:isolate;transition:transform .2s var(--ease-out),translate .25s var(--ease-out),box-shadow .25s,background-color .2s,border-color .2s,color .2s}
+.pill::before,.icon-btn::before,.search-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:currentColor;opacity:.12;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease-out);border-radius:inherit}
+.pill:hover::before,.icon-btn:hover::before,.search-btn:hover::before{transform:scaleX(1)}
+.pill:hover,.icon-btn:hover,.search-btn:hover,.now:hover{transform:translateY(-3px);box-shadow:0 14px 26px -18px hsl(var(--fg)/.7)}
+.pill:active,.icon-btn:active,.now:active{transform:translateY(-1px) scale(.97)}
+.pill:hover svg{animation:nudge .7s var(--ease) infinite}
+.pill:hover .nudge{animation-name:nudge}
+.icon-btn:hover svg{transform:rotate(-14deg) scale(1.1);transition:transform .25s var(--ease-out)}
+.role:hover{transform:translateY(-4px);box-shadow:0 18px 30px -24px hsl(var(--fg)/.7)}
+.role .r-icon{transition:transform .3s var(--ease-out)}
+.role:hover .r-icon{transform:translateY(-2px) rotate(-10deg) scale(1.12)}
 .role[aria-pressed=true] .r-check{animation:pop-in .32s var(--ease-out) both}
-.stat b{transition:color .3s}
+.fchip,.chip{transition:transform .2s var(--ease-out),background-color .2s,border-color .2s,color .2s}
+.fchip:hover,.chip:hover{transform:translateY(-2px)}
+.row{transition:transform .25s var(--ease-out),background-color .18s,border-color .18s,opacity .2s}
+.row:hover{transform:translateX(4px)}
+.ripple{position:absolute;width:240px;height:240px;border-radius:50%;background:currentColor;opacity:.25;pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:ripple .6s var(--ease-out) forwards}
 .rv{opacity:0;transform:translateY(22px);transition:opacity .65s var(--ease),transform .65s var(--ease)}
 .rv.in{opacity:1;transform:none}
-@media (max-width:900px){.halo-ph{width:96px;height:96px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+
+/* motion paused by the visitor */
+html.still *,html.still *::before,html.still *::after{animation-play-state:paused!important}
+html.still .split .ch,html.still .rv{animation:none;opacity:1;transform:none}
+
+@media (max-width:1100px){.ask .mini{display:none}}
+@media (max-width:900px){
+  .intro .intro-grid{grid-template-columns:minmax(0,1fr)}
+  .stage-wrap{order:-1}
+  .stage{--size:min(340px,86vw)}
+  .planet span{font-size:11px;padding:5px 9px}
+  .contact .rings{display:none}
+  .now{font-size:12.5px}
+}
 </style>
 </head>
 <body>
@@ -466,30 +542,42 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
     <nav class="nav" aria-label="Main navigation">
       <a class="link" href="#fit">Fit check</a><a class="link" href="#work">Work</a><a class="link" href="#about">About</a><a class="link" href="#contact">Contact</a>
       <button type="button" class="search-btn" id="openPal" aria-label="Search work (Control or Command K)"><svg class="i" width="16" height="16"><use href="#i-search"/></svg><span class="t">Search</span><kbd id="kbdHint">⌘K</kbd></button>
+      <button type="button" class="icon-btn" id="motionBtn" aria-pressed="false" aria-label="Pause animations" title="Pause animations"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="mi-pause" d="M9 6v12M15 6v12"/><path class="mi-play" d="M8 5l11 7-11 7z" style="display:none"/></svg></button>
       <button type="button" class="icon-btn" id="theme" aria-label="Switch to dark mode"><svg class="i" width="17" height="17"><use href="#i-moon"/></svg></button>
       <a class="pill pill-primary cv" href="/Adnan-Faleh-CV.pdf" download aria-label="Download CV (PDF)"><svg class="i" width="16" height="16"><use href="#i-download"/></svg><span class="t">Download CV</span><span class="sr"> (PDF)</span></a>
       <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mnav" aria-label="Open navigation menu"><svg class="i" width="18" height="18"><use href="#i-menu"/></svg></button>
     </nav>
   </div>
   <nav class="mnav" id="mnav" aria-label="Mobile navigation"><a href="#fit">Fit check</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <div class="progress" aria-hidden="true"><i id="prog"></i></div>
 </header>
 
 <main id="top">
   <section class="intro" aria-labelledby="name">
-    <div class="orbit" aria-hidden="true"><i style="left:50%;top:-6px;width:12px;height:12px;background:hsl(var(--accent))"></i><i style="left:14%;bottom:20%;width:8px;height:8px;background:hsl(var(--primary))"></i><i style="right:6%;top:34%;width:6px;height:6px;background:hsl(var(--accent)/.8)"></i></div>
-    <div class="motes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="wrap">
       <div class="intro-grid">
-        <div class="halo-ph"><span class="sat" aria-hidden="true"></span><div class="photo"><img src="https://adnanfaleh.site/Profile.png" width="104" height="104" alt="Portrait of Adnan Faleh" onerror="this.parentNode.textContent='AF'"></div></div>
-        <div>
+        <div class="intro-text">
           <div class="eyebrow" style="color:hsl(var(--primary))">Software engineer · Istanbul, Türkiye</div>
-          <h1 id="name" style="margin-top:8px">Adnan Faleh</h1>
+          <h1 id="name" class="split" style="margin-top:10px">Adnan Faleh</h1>
           <p class="lede">I build <strong>AI product features end to end</strong> — Next.js interfaces, NestJS services, and the LLM and video pipelines behind them. Full stack · Cloud · Applied AI.</p>
-        </div>
-        <div class="intro-cta">
           <!-- Editable: availability line -->
           <span class="avail"><span class="pulse" aria-hidden="true"></span>Open to full-time roles · Remote or Istanbul</span>
-          <a class="pill pill-ink" href="#contact"><svg class="i" width="16" height="16"><use href="#i-mail"/></svg>Get in touch</a>
+          <div class="cta-row">
+            <a class="pill pill-ink mag" href="#contact"><svg class="i" width="16" height="16"><use href="#i-mail"/></svg>Get in touch</a>
+            <a class="pill pill-ghost mag" href="#fit">What are you hiring for?<svg class="i nudge" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></a>
+          </div>
+        </div>
+        <div class="stage-wrap">
+          <div class="stage" id="stage" role="group" aria-label="My skills orbiting my photo. Pick a skill to filter my work below.">
+            <div class="track t3"><div class="rot s3"><div class="orb" style="--a:30deg"><button type="button" class="planet" data-skill="Google Cloud" aria-label="Filter my work by Google Cloud"><span>Google Cloud</span></button></div><div class="orb" style="--a:102deg"><button type="button" class="planet" data-skill="Python" aria-label="Filter my work by Python"><span>Python</span></button></div><div class="orb" style="--a:174deg"><button type="button" class="planet" data-skill="PyTorch" aria-label="Filter my work by PyTorch"><span>PyTorch</span></button></div><div class="orb" style="--a:246deg"><button type="button" class="planet" data-skill="Azure" aria-label="Filter my work by Azure"><span>Azure</span></button></div><div class="orb" style="--a:318deg"><button type="button" class="planet" data-skill="promptfoo" aria-label="Filter my work by promptfoo"><span>promptfoo</span></button></div><div class="orb" style="--a:66deg" aria-hidden="true"><i class="ball b-teal"></i></div><div class="orb" style="--a:282deg" aria-hidden="true"><i class="ball b-gold"></i></div><div class="orb" style="--a:210deg" aria-hidden="true"><i class="comet"></i></div></div></div>
+            <div class="track t2"><div class="rot s2"><div class="orb" style="--a:0deg"><button type="button" class="planet" data-skill="React" aria-label="Filter my work by React"><span>React</span></button></div><div class="orb" style="--a:90deg"><button type="button" class="planet" data-skill="PostgreSQL" aria-label="Filter my work by PostgreSQL"><span>PostgreSQL</span></button></div><div class="orb" style="--a:180deg"><button type="button" class="planet" data-skill="Flutter" aria-label="Filter my work by Flutter"><span>Flutter</span></button></div><div class="orb" style="--a:270deg"><button type="button" class="planet" data-skill="Redis" aria-label="Filter my work by Redis"><span>Redis</span></button></div><div class="orb" style="--a:45deg" aria-hidden="true"><i class="ball b-gold"></i></div><div class="orb" style="--a:225deg" aria-hidden="true"><i class="ball b-coral"></i></div><div class="orb" style="--a:135deg" aria-hidden="true"><i class="comet"></i></div></div></div>
+            <div class="track t1"><div class="rot s1"><div class="orb" style="--a:20deg"><button type="button" class="planet" data-skill="LLM" aria-label="Filter my work by LLM"><span>LLM</span></button></div><div class="orb" style="--a:140deg"><button type="button" class="planet" data-skill="NestJS" aria-label="Filter my work by NestJS"><span>NestJS</span></button></div><div class="orb" style="--a:260deg"><button type="button" class="planet" data-skill="Next.js" aria-label="Filter my work by Next.js"><span>Next.js</span></button></div><div class="orb" style="--a:80deg" aria-hidden="true"><i class="ball b-coral"></i></div><div class="orb" style="--a:200deg" aria-hidden="true"><i class="ball b-teal"></i></div></div></div>
+            <div class="sparks" aria-hidden="true"><i class="spark sp1"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg></i><i class="spark sp2"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg></i><i class="spark sp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg></i><i class="spark sp4"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg></i><i class="spark sp5"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg></i><i class="spark sp6"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0z"/></svg></i></div>
+            <div class="core"><span class="glow" aria-hidden="true"></span><img src="data:image/webp;base64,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" width="180" height="180" alt="Portrait of Adnan Faleh"></div>
+          </div>
+          <button type="button" class="now mag" id="nowBtn" aria-label="Current role: Software Engineer, AI Product at Kasbly. Open it in the work explorer.">
+            <span class="now-star"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.5l7.1-.6z"/></svg></span><span class="now-k">Current role</span><span class="now-v">Software Engineer · AI Product at <b>Kasbly</b></span>
+          </button>
         </div>
       </div>
       <div class="stats" role="list" aria-label="Highlights">
@@ -504,7 +592,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
   <section class="fit" id="fit" aria-labelledby="askTitle">
     <div class="wrap">
       <div class="ask">
-        <div class="rings" aria-hidden="true"><i></i></div>
+        <div class="mini" aria-hidden="true"><div class="mspin"><i></i><i></i><i></i></div><div class="mspin rev"><i></i><i></i></div></div>
         <div class="eyebrow" style="color:hsl(var(--primary));position:relative">Fit check · one question</div>
         <h2 id="askTitle" style="position:relative">What are you hiring for?</h2>
         <p class="prompt" id="askPrompt">Pick a role and the work explorer below re-ranks around it: matching work rises to the top with the reason it fits. Nothing is hidden — the rest waits under “Also relevant”.</p>
@@ -1051,34 +1139,63 @@ if(roleById(fromUrl)){ S.role=fromUrl; const t=ranking().top; if(t) S.sel=t; }
 refresh(); updateFit();
 if(m && byId(m[1])){ S.sel=m[1]; renderList(); renderDetail(); if(isMobile()) openSheet(); setTimeout(scrollToWork,50); } else renderDetail();
 
-/* ── Motion layer: count-up numbers, cursor parallax, scroll reveal ── */
+/* ══ Motion & hover layer ══════════════════════════════════════════ */
 (() => {
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (still) return;
-  // Count the highlight numbers up when they come into view
-  const nums = [...document.querySelectorAll('.stat b')];
-  const countUp = el => {
-    const raw = el.textContent.trim(), pre = raw.startsWith('~') ? '~' : '', end = parseInt(raw.replace(/\D/g, ''), 10);
-    if (!end) return;
-    const t0 = performance.now(), dur = 1100;
-    const tick = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - (1 - k) ** 3; el.textContent = pre + Math.round(end * e); if (k < 1) requestAnimationFrame(tick); };
-    el.textContent = pre + '0'; requestAnimationFrame(tick);
-  };
-  const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { countUp(e.target); seen.unobserve(e.target); } }), { threshold: .6 });
-  nums.forEach(n => seen.observe(n));
-  // Sections below the fold rise in as they scroll into view
-  const rv = [...document.querySelectorAll('#about .card, .contact, .rec')];
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
-  rv.forEach((el, i) => { el.classList.add('rv'); el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
-  // Rings and floating balls lean gently toward the cursor
-  if (!window.matchMedia('(pointer: fine)').matches) return;
-  const layers = [...document.querySelectorAll('.orbit, .ask .rings, .contact .rings, .motes')];
-  let raf = 0, mx = 0, my = 0;
-  window.addEventListener('pointermove', ev => {
-    mx = ev.clientX / innerWidth - .5; my = ev.clientY / innerHeight - .5;
-    if (raf) return;
-    raf = requestAnimationFrame(() => { raf = 0; layers.forEach(l => { l.style.setProperty('--px', (mx * 22).toFixed(1) + 'px'); l.style.setProperty('--py', (my * 18).toFixed(1) + 'px'); }); });
-  }, { passive: true });
+  const gentle = matchMedia('(prefers-reduced-motion: reduce)').matches; // keep the slow orbits, skip the big moves
+  const fine = matchMedia('(pointer: fine)').matches;
+  const root = document.documentElement;
+  const still = () => root.classList.contains('still');
+  // Pause / play every animation (remembered for this visitor)
+  const mb = document.getElementById('motionBtn');
+  const setStill = on => { root.classList.toggle('still', on); mb.setAttribute('aria-pressed', on); mb.setAttribute('aria-label', on ? 'Play animations' : 'Pause animations'); mb.title = mb.getAttribute('aria-label');
+    mb.querySelector('.mi-pause').style.display = on ? 'none' : ''; mb.querySelector('.mi-play').style.display = on ? '' : 'none'; try { localStorage.setItem('af-still', on ? '1' : '0'); } catch {} };
+  let saved = null; try { saved = localStorage.getItem('af-still'); } catch {}
+  setStill(saved === '1');
+  mb.addEventListener('click', () => setStill(!still()));
+  // Name rises in letter by letter
+  const h = document.querySelector('.split');
+  if (h && !gentle) { const t = h.textContent; h.setAttribute('aria-label', t); h.innerHTML = [...t].map((c, i) => c === ' ' ? ' ' : `<span class="ch" aria-hidden="true" style="--i:${i}">${c}</span>`).join(''); }
+  // Highlight numbers count up when they come into view
+  const countUp = el => { const raw = el.textContent.trim(), pre = raw.startsWith('~') ? '~' : '', end = parseInt(raw.replace(/\D/g, ''), 10); if (!end) return;
+    const t0 = performance.now(); const tick = now => { const k = Math.min(1, (now - t0) / 1200), e = 1 - (1 - k) ** 3; el.textContent = pre + Math.round(end * e); if (k < 1) requestAnimationFrame(tick); };
+    el.textContent = pre + '0'; requestAnimationFrame(tick); };
+  if (!gentle) { const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { countUp(e.target); seen.unobserve(e.target); } }), { threshold: .6 });
+    document.querySelectorAll('.stat b').forEach(n => seen.observe(n)); }
+  // Sections below the fold rise in
+  if (!gentle) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+    document.querySelectorAll('#about .card, .contact').forEach((el, i) => { el.classList.add('rv'); el.style.transitionDelay = (i % 4) * 80 + 'ms'; io.observe(el); }); }
+  // Skill planets filter the work explorer
+  document.querySelectorAll('.planet').forEach(p => p.addEventListener('click', () => setTimeout(() => { syncPlanets(); if (S.skills.has(p.dataset.skill)) scrollToWork(); }, 0)));
+  const syncPlanets = () => document.querySelectorAll('.planet').forEach(p => p.classList.toggle('on', S.skills.has(p.dataset.skill)));
+  document.addEventListener('click', () => setTimeout(syncPlanets, 0));
+  // Current-role star opens Kasbly
+  document.getElementById('nowBtn').addEventListener('click', () => { select('kasbly'); scrollToWork(); });
+  // Scroll progress along the header
+  const prog = document.getElementById('prog');
+  const onScroll = () => { const max = document.documentElement.scrollHeight - innerHeight; prog.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`; };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  // A burst of balls when a role is picked
+  const COLORS = ['hsl(168 41% 34%)', 'hsl(14 72% 56%)', '#e4c283', 'hsl(168 41% 54%)'];
+  document.getElementById('roles').addEventListener('click', e => { const b = e.target.closest('.role'); if (!b || gentle || still()) return;
+    const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let n = 0; n < 16; n++) { const d = document.createElement('i'); d.className = 'burst'; d.style.background = COLORS[n % 4]; document.body.appendChild(d);
+      const ang = (n / 16) * Math.PI * 2 + Math.random() * .4, dist = 60 + Math.random() * 70, sz = .5 + Math.random();
+      d.animate([{ transform: `translate(${cx}px,${cy}px) scale(${sz})`, opacity: 1 }, { transform: `translate(${cx + Math.cos(ang) * dist}px,${cy + Math.sin(ang) * dist}px) scale(0)`, opacity: 0 }],
+        { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = () => d.remove(); } });
+  // Ripple where a button is pressed
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('.pill, .icon-btn, .search-btn, .role, .now'); if (!b || still()) return;
+    const r = b.getBoundingClientRect(), s = document.createElement('span'); s.className = 'ripple'; s.style.left = (e.clientX - r.left) + 'px'; s.style.top = (e.clientY - r.top) + 'px';
+    if (getComputedStyle(b).position === 'static') b.style.position = 'relative'; b.style.overflow = 'hidden'; b.appendChild(s); setTimeout(() => s.remove(), 650); });
+  if (!fine || gentle) return;
+  // Magnetic buttons: they lean toward the cursor
+  document.querySelectorAll('.mag, .pill, .icon-btn, .search-btn').forEach(b => {
+    b.addEventListener('pointermove', e => { if (still()) return; const r = b.getBoundingClientRect(); const x = (e.clientX - r.left - r.width / 2) / r.width, y = (e.clientY - r.top - r.height / 2) / r.height; b.style.translate = `${(x * 10).toFixed(1)}px ${(y * 8).toFixed(1)}px`; });
+    b.addEventListener('pointerleave', () => { b.style.translate = ''; }); });
+  // The orbit stage tilts toward the cursor
+  const stage = document.getElementById('stage');
+  stage.closest('.intro').addEventListener('pointermove', e => { if (still()) return; const r = stage.getBoundingClientRect(); const x = (e.clientX - (r.left + r.width / 2)) / innerWidth, y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+    stage.querySelectorAll('.track').forEach((t, i) => { t.style.setProperty('--ty', (x * (10 + i * 6)).toFixed(2) + 'deg'); t.style.setProperty('--tx', (-y * (10 + i * 6)).toFixed(2) + 'deg'); }); });
+  stage.closest('.intro').addEventListener('pointerleave', () => stage.querySelectorAll('.track').forEach(t => { t.style.removeProperty('--tx'); t.style.removeProperty('--ty'); }));
 })();
 </script>
 </body>
