@@ -198,6 +198,9 @@ header.top{position:sticky;top:0;z-index:40;background:hsl(var(--bg)/.9);backdro
 .d-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:hsl(var(--mfg))}
 .d-meta .dot{width:6px;height:6px;border-radius:50%;background:hsl(var(--accent))}
 .d-title{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-top:12px}
+.d-role .site{display:inline-flex;align-items:center;gap:4px;margin-left:10px;font:600 13px 'Manrope';color:hsl(var(--primary));text-decoration:none;border-bottom:1px solid hsl(var(--primary)/.35)}
+.d-role .site:hover{border-bottom-color:hsl(var(--primary))}
+.d-role .site svg{order:2}
 .d-title h2{font-size:clamp(2rem,3.6vw,3rem);letter-spacing:-.06em;line-height:1}
 .d-role{margin-top:8px;font-weight:700;color:hsl(var(--primary))}
 .d-place{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:hsl(var(--mfg))}
@@ -217,6 +220,7 @@ header.top{position:sticky;top:0;z-index:40;background:hsl(var(--bg)/.9);backdro
 .proof{display:flex;align-items:baseline;gap:14px;padding:16px 20px;border:1px solid hsl(var(--border));border-radius:1rem;background:hsl(var(--bg));margin-top:24px}
 .proof b{font:600 40px/1 'Space Grotesk';letter-spacing:-.05em;color:hsl(var(--primary));font-variant-numeric:tabular-nums}
 .ph{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px dashed hsl(var(--mfg)/.5);border-radius:999px;font-size:13px;color:hsl(var(--mfg));background:transparent}
+.two.one{grid-template-columns:1fr}
 .frame{border:1px solid hsl(var(--border));border-radius:1rem;background:hsl(var(--bg));padding:12px}
 .frame .cap{display:flex;justify-content:space-between;margin-top:10px;color:hsl(var(--mfg))}
 .sk{position:relative;border-radius:10px;background:hsl(var(--card));border:1px solid hsl(var(--border));height:220px;overflow:hidden;display:flex;gap:8px;padding:10px}
@@ -726,7 +730,7 @@ html.still .split .ch,html.still .rv{animation:none;opacity:1;transform:none}
 // ---------- Data: only facts from the brief ----------
 const SK = {composer:1, phone:1, dash:1, design:1};
 const ITEMS = [
- {id:'kasbly',type:'experience',mark:'01',title:'Kasbly',role:'Software Engineer · AI Product',dates:'Nov 2026 — Present',short:'Nov 2026 — now',place:'Remote',
+ {id:'kasbly',site:['kasbly.com','https://kasbly.com'],type:'experience',mark:'01',title:'Kasbly',role:'Software Engineer · AI Product',dates:'Nov 2026 — Present',short:'Nov 2026 — now',place:'Remote',
   skills:['NestJS','Next.js','LLM','Prisma','PostgreSQL','Redis','BullMQ','promptfoo'],
   summary:'A multi-tenant AI sales and marketing automation platform for Arabic-speaking merchants — car dealers, for example. I work across the product: the composer merchants use every day, the AI video pipeline behind it, and the publishing that puts the results in front of buyers.',
   proof:['85','pull requests merged in my first month'],
@@ -748,7 +752,7 @@ const ITEMS = [
         {l:'Delivery planning',n:[['Epics','Azure DevOps','svc'],['Features','','svc'],['PBIs','','svc'],['Team tasks','','svc']]},
         {l:'Application work',n:[['UI','Django app','app'],['API integration','tested','svc']]}],
   notes:[],links:[]},
- {id:'98tools',type:'experience',mark:'03',title:'98 Tools',role:'Posters and Interface Designer',dates:'Jul — Aug 2026',short:'Jul — Aug 2026',place:'Remote · Istanbul',
+ {id:'98tools',site:['98tools.com','https://98tools.com'],type:'experience',mark:'03',title:'98 Tools',role:'Posters and Interface Designer',dates:'Jul — Aug 2026',short:'Jul — Aug 2026',place:'Remote · Istanbul',
   skills:['UI design','Accessibility','Visual identity'],
   summary:'A short design engagement: visual identity work plus accessible, user-centred interface standards the team could build against.',
   bullets:['Designed <b>visual identity</b> and posters.','Set <b>accessible, user-centred interface standards</b>.'],
@@ -953,17 +957,16 @@ function flowHTML(it){
 function panelHTML(it){
   if(S.tab==='built') return flowHTML(it);
   if(S.tab==='stack'){
-    const links = it.links.map(([t,s,h])=>`<a class="lnk" href="${h}" rel="noreferrer"><span>${ic('github',18)} ${esc(t)}<small>${esc(s)}</small></span>${ic('up',18)}</a>`).join('')
-      + (it.links.length<2?`<div class="lnk add"><span>${ic('link',18)} ${it.links.length?'Add a live demo link':'Add repo or demo link'}<small>Placeholder — nothing published yet</small></span>${ic('plus',18)}</div>`:'');
+    const links = (it.site?`<a class="lnk" href="${it.site[1]}" rel="noreferrer"><span>${ic('link',18)} Company website<small>${esc(it.site[0])}</small></span>${ic('up',18)}</a>`:'') + it.links.map(([t,s,h])=>`<a class="lnk" href="${h}" rel="noreferrer"><span>${ic('github',18)} ${esc(t)}<small>${esc(s)}</small></span>${ic('up',18)}</a>`).join('')
+      + (!it.site && it.links.length<2?`<div class="lnk add"><span>${ic('link',18)} ${it.links.length?'Add a live demo link':'Add repo or demo link'}<small>Placeholder — nothing published yet</small></span>${ic('plus',18)}</div>`:'');
     return `<div class="eyebrow sub-h">Stack · hover to see where else it’s used, click to filter</div>
       <div class="dchips">${it.skills.map(s=>{const n=ITEMS.filter(x=>x.skills.includes(s)).length;return `<button type="button" class="chip tap" data-skill="${esc(s)}" aria-label="Filter the list by ${esc(s)}, used in ${n} ${n===1?'entry':'entries'}">${esc(s)}<span class="cnt" aria-hidden="true">${n}</span></button>`}).join('')}</div>
       <div class="eyebrow sub-h" style="margin-top:28px">Links</div><div class="links" style="margin-top:0">${links}</div>`;
   }
   return `<p class="summary">${esc(it.summary)}</p>
     ${it.proof?`<div class="proof"><b>${it.proof[0]}</b><span>${esc(it.proof[1])}</span></div>`:`<div style="margin-top:20px"><span class="ph">[add result, e.g. time saved or users reached]</span></div>`}
-    <div class="two"><div><div class="eyebrow sub-h">What I did</div><ul class="bullets">${it.bullets.map(b=>`<li><span>${b}</span></li>`).join('')}</ul>
-      <div class="dchips" style="margin-top:20px">${it.skills.slice(0,5).map(s=>`<button type="button" class="chip tap" data-skill="${esc(s)}" aria-label="Filter the list by ${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
-    <figure class="frame" style="margin:0">${sketch(it.sketch)}<figcaption class="cap mono"><span>Screenshot placeholder</span><span>${esc(it.title)}</span></figcaption></figure></div>`;
+    <div class="two one"><div><div class="eyebrow sub-h">What I did</div><ul class="bullets">${it.bullets.map(b=>`<li><span>${b}</span></li>`).join('')}</ul>
+      <div class="dchips" style="margin-top:20px">${it.skills.slice(0,5).map(s=>`<button type="button" class="chip tap" data-skill="${esc(s)}" aria-label="Filter the list by ${esc(s)}">${esc(s)}</button>`).join('')}</div></div></div>`;
 }
 function renderDetail(){
   const it = byId(S.sel), d = $('#detail'), r = curRole(), why = r && it.why[r.id];
@@ -974,7 +977,7 @@ function renderDetail(){
   <div class="d-in enter">
     <div class="d-meta mono"><span class="dot" aria-hidden="true"></span>${esc(meta)}${badge(it.id)}</div>
     <div class="d-title"><h2 id="d-h" tabindex="-1">${esc(it.title)}</h2><button type="button" class="copylink" data-copylink>${ic('link',14)}<span>Copy link</span></button></div>
-    <p class="d-role">${esc(it.role)}</p>
+    <p class="d-role">${esc(it.role)}${it.site?` <a class="site" href="${it.site[1]}" rel="noreferrer">${ic('up',14)}<span>${esc(it.site[0])}</span></a>`:''}</p>
     ${it.dates?`<div class="d-place"><span>${ic('cal',15)}${esc(it.dates)}</span><span>${ic('pin',15)}${esc(it.place)}</span></div>`:''}
     ${why?`<p class="why">${ic('check',16)}<span><strong>Why this fits ${art(r.short)} ${esc(r.short)}: </strong>${esc(why)}</span></p>`:''}
     <div class="tabs" role="tablist" aria-label="${esc(it.title)} details">${tabs.map(([k,l])=>`<button type="button" class="tab" role="tab" id="tab-${k}" aria-controls="tp" aria-selected="${S.tab===k}" tabindex="${S.tab===k?0:-1}" data-tab="${k}">${l}</button>`).join('')}</div>
