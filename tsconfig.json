@@ -3,6 +3,7 @@
   "exclude": ["node_modules", "build", "dist", "**/*.test.ts"],
   "compilerOptions": {
     "noEmit": true,
+    "target": "ES2022",
     "jsx": "preserve",
     "module": "ESNext",
     "lib": ["esnext", "dom", "dom.iterable"],
