@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!-- Index — Adnan Faleh portfolio: gap study + three redesign directions (2026-12-15) -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Portfolio study and three redesign directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: 42 35% 95%; --fg: 218 28% 16%; --card: 44 32% 98%; --border: 38 20% 84%;
+    --primary: 168 41% 34%; --primary-fg: 42 35% 95%; --secondary: 34 45% 89%;
+    --muted-fg: 215 13% 43%; --accent: 14 72% 56%;
+  }
+  .dark {
+    --bg: 218 28% 13%; --fg: 42 35% 95%; --card: 218 24% 17%; --border: 218 17% 29%;
+    --primary: 168 41% 54%; --primary-fg: 218 28% 13%; --secondary: 218 20% 22%;
+    --muted-fg: 215 15% 68%; --accent: 14 72% 62%;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: hsl(var(--bg)); color: hsl(var(--fg)); font: 400 16px/1.6 'Manrope', sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  .eyebrow { font: 500 11px/1.4 'DM Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: hsl(var(--primary)); }
+  .display { font-family: 'Space Grotesk', sans-serif; font-weight: 600; letter-spacing: -.055em; line-height: 1; margin: 0; }
+  header { border-bottom: 1px solid hsl(var(--border)); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 14px; text-decoration: none; }
+  .mono { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: hsl(var(--primary)); color: hsl(var(--primary-fg)); font: 700 13px 'Space Grotesk'; }
+  .brand span.sub { font-weight: 400; color: hsl(var(--muted-fg)); }
+  .icon-btn { width: 44px; height: 44px; border-radius: 999px; border: 1px solid hsl(var(--border)); background: hsl(var(--bg)); color: hsl(var(--muted-fg)); cursor: pointer; display: grid; place-items: center; }
+  .icon-btn:hover { color: hsl(var(--primary)); }
+  :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; }
+  .hero { padding-top: 72px; padding-bottom: 40px; }
+  .hero h1 { font-size: clamp(2.4rem, 5vw, 4.2rem); max-width: 14ch; }
+  .hero h1 em { font-style: normal; color: hsl(var(--primary)); }
+  .hero p { max-width: 60ch; color: hsl(var(--muted-fg)); font-size: 18px; margin-top: 20px; }
+  section { padding: 56px 0; }
+  .band { background: hsl(var(--secondary)); }
+  h2.display { font-size: clamp(2rem, 4vw, 3rem); margin: 10px 0 28px; }
+  .scenarios { display: grid; gap: 20px; grid-template-columns: repeat(3, 1fr); }
+  .pick { display: grid; grid-template-columns: 1.25fr 1fr; margin-bottom: 28px; border-color: hsl(var(--primary) / .55); }
+  .pick .frame { height: auto; min-height: 340px; border-bottom: 0; border-right: 1px solid hsl(var(--border)); }
+  .pick .frame iframe { transform: scale(.42); }
+  .tag { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 4px 10px; border-radius: 999px; background: hsl(var(--primary)); color: hsl(var(--primary-fg)); font: 500 10.5px 'DM Mono'; letter-spacing: .1em; text-transform: uppercase; }
+  .sc { display: flex; flex-direction: column; border: 1px solid hsl(var(--border)); border-radius: 1.5rem; background: hsl(var(--card)); overflow: hidden; transition: transform .25s cubic-bezier(.2,.7,.2,1), border-color .25s; }
+  .sc:hover { transform: translateY(-4px); border-color: hsl(var(--primary) / .45); }
+  .frame { position: relative; height: 260px; overflow: hidden; border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--bg)); }
+  .frame iframe { width: 1440px; height: 1040px; border: 0; transform: scale(.25); transform-origin: 0 0; pointer-events: none; }
+  .sc .body { padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  .sc h3 { font: 600 1.45rem/1.1 'Space Grotesk'; letter-spacing: -.04em; margin: 0; }
+  .sc p { margin: 0; color: hsl(var(--muted-fg)); font-size: 14px; }
+  .axes { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin: 4px 0; }
+  .axes dt { font: 500 10.5px/1.9 'DM Mono'; letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--muted-fg)); }
+  .axes dd { margin: 0; font-weight: 600; }
+  .best { font-size: 13px; padding: 10px 12px; border-radius: 12px; background: hsl(var(--primary) / .08); color: hsl(var(--fg)); }
+  .open { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; background: hsl(var(--fg)); color: hsl(var(--bg)); font-weight: 700; font-size: 14px; text-decoration: none; transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+  .open:hover { transform: translateY(-3px); }
+  .findings { display: grid; gap: 16px; grid-template-columns: repeat(2, 1fr); }
+  .finding { border: 1px solid hsl(var(--border)); background: hsl(var(--card)); border-radius: 1rem; padding: 22px; }
+  .finding h3 { margin: 6px 0 10px; font: 600 1.2rem/1.2 'Space Grotesk'; letter-spacing: -.03em; }
+  .finding ul { margin: 0; padding-left: 18px; color: hsl(var(--muted-fg)); font-size: 14.5px; }
+  .finding li { margin: 6px 0; }
+  .finding li strong { color: hsl(var(--fg)); }
+  .sev { display: inline-flex; align-items: center; gap: 6px; font: 500 10.5px 'DM Mono'; letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--muted-fg)); }
+  .sev i { width: 8px; height: 8px; border-radius: 99px; display: inline-block; }
+  .high i { background: hsl(var(--accent)); } .med i { background: hsl(var(--primary)); } .low i { border: 1.5px solid hsl(var(--muted-fg)); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; background: hsl(var(--card)); border-radius: 1rem; overflow: hidden; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid hsl(var(--border)); vertical-align: top; }
+  th { font: 500 10.5px 'DM Mono'; letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--muted-fg)); }
+  td.y { color: hsl(var(--primary)); font-weight: 700; }
+  .tablewrap { overflow-x: auto; border: 1px solid hsl(var(--border)); border-radius: 1rem; }
+  footer { border-top: 1px solid hsl(var(--border)); padding: 24px 0; font-size: 12px; color: hsl(var(--muted-fg)); }
+  @media (max-width: 960px) { .scenarios, .findings, .pick { grid-template-columns: 1fr; } .pick .frame { min-height: 260px; border-right: 0; border-bottom: 1px solid hsl(var(--border)); } .pick .frame iframe { transform: scale(.25); } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mono">AF</span>Adnan Faleh <span class="sub">| portfolio study</span></a>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch to dark mode">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div class="eyebrow">Study · 15 Dec 2026 · adnanfaleh.site</div>
+    <h1 class="display" style="margin-top:18px">What's missing, and <em>three ways</em> to fix it.</h1>
+    <p>The site already looks good: the palette, type and motion are calm and distinctive. It's missing proof and next steps. A recruiter can't see results, can't download a CV and isn't told what role you want. The mockups below keep your design system exactly and fix those gaps in three different ways.</p>
+  </div>
+
+  <section class="band" id="directions">
+    <div class="wrap">
+      <div class="eyebrow">Four directions · same skin, different structure</div>
+      <h2 class="display">Pick a direction</h2>
+      <article class="sc pick">
+        <div class="frame"><iframe src="scenario-04-fit-check-explorer.html" title="Preview of scenario 4" loading="lazy" tabindex="-1"></iframe></div>
+        <div class="body">
+          <span class="tag">Your pick · mix of 02 + 03</span>
+          <h3>04 · Fit check + work explorer</h3>
+          <p>The visitor first says what they're hiring for, and the two-pane work explorer below reorders itself around that answer. Proof and detail live in one place.</p>
+          <dl class="axes"><dt>Layout</dt><dd>Role picker above a list-and-detail explorer</dd><dt>Pick a role</dt><dd>The list reorders, the best match opens on the right</dd><dt>Signature</dt><dd>"Current role" and "Top match" stars, skill highlighting, ⌘K search</dd></dl>
+          <div class="best"><strong>Best for:</strong> recruiters and engineering leads on the same page.</div>
+          <a class="open" href="scenario-04-fit-check-explorer.html">Open scenario 04 →</a>
+        </div>
+      </article>
+      <div class="scenarios">
+        <article class="sc">
+          <div class="frame"><iframe src="scenario-01-case-study-story.html" title="Preview of scenario 1" loading="lazy" tabindex="-1"></iframe></div>
+          <div class="body">
+            <div class="eyebrow">01 · Editorial</div>
+            <h3>Case-study story</h3>
+            <p>The homepage reads like an edited story built around proof. Kasbly is the featured case study, and every project opens into its own full case-study page.</p>
+            <dl class="axes"><dt>Layout</dt><dd>One long column</dd><dt>Click a project</dt><dd>Opens a full case-study page</dd><dt>Signature</dt><dd>Card expands into the case-study header</dd></dl>
+            <div class="best"><strong>Best for:</strong> showing depth with screenshots and results.</div>
+            <a class="open" href="scenario-01-case-study-story.html">Open scenario 01 →</a>
+          </div>
+        </article>
+        <article class="sc">
+          <div class="frame"><iframe src="scenario-02-recruiter-fit-check.html" title="Preview of scenario 2" loading="lazy" tabindex="-1"></iframe></div>
+          <div class="body">
+            <div class="eyebrow">02 · Guided, the simplest</div>
+            <h3>Recruiter fit check</h3>
+            <p>The page asks "What are you hiring for?" and reorders itself so the matching projects and experience come first. It ends with a short contact form and a CV download.</p>
+            <dl class="axes"><dt>Layout</dt><dd>One column that reorders itself</dd><dt>Pick a role</dt><dd>Content reorders and filters in place</dd><dt>Signature</dt><dd>Cards glide into order, with a match count</dd></dl>
+            <div class="best"><strong>Best for:</strong> getting recruiters from landing to contacting you fast.</div>
+            <a class="open" href="scenario-02-recruiter-fit-check.html">Open scenario 02 →</a>
+          </div>
+        </article>
+        <article class="sc">
+          <div class="frame"><iframe src="scenario-03-work-explorer.html" title="Preview of scenario 3" loading="lazy" tabindex="-1"></iframe></div>
+          <div class="body">
+            <div class="eyebrow">03 · Master–detail</div>
+            <h3>Work explorer</h3>
+            <p>A two-pane workspace: every job and project in a list on the left, full detail on the right, with skill filters and ⌘K quick search.</p>
+            <dl class="axes"><dt>Layout</dt><dd>List on the left, detail on the right</dd><dt>Click an item</dt><dd>Detail pane updates on the right</dd><dt>Signature</dt><dd>Skill chips highlight every item that uses that skill</dd></dl>
+            <div class="best"><strong>Best for:</strong> engineering leads who want to dig into how things were built.</div>
+            <a class="open" href="scenario-03-work-explorer.html">Open scenario 03 →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="study">
+    <div class="wrap">
+      <div class="eyebrow">The study · what's missing on adnanfaleh.site</div>
+      <h2 class="display">Findings</h2>
+      <div class="findings">
+        <div class="finding">
+          <span class="sev high"><i></i>High · content</span>
+          <h3>No proof of results</h3>
+          <ul>
+            <li><strong>Projects are text only:</strong> no screenshots, demos or results. Only 1 of 5 links anywhere (Metal Tracker on GitHub).</li>
+            <li><strong>Kasbly, your strongest work,</strong> appears only as bullet points under Experience. It deserves a case study: the problem, what you built, the system design and the results.</li>
+            <li>Real numbers you already have aren't shown: 85 pull requests merged in your first month, about 35 people trained on Google Cloud each month.</li>
+          </ul>
+        </div>
+        <div class="finding">
+          <span class="sev high"><i></i>High · conversion</span>
+          <h3>No clear next step for a recruiter</h3>
+          <ul>
+            <li><strong>No CV download</strong> anywhere on the site.</li>
+            <li><strong>No availability status:</strong> the hero slogan doesn't say what role you want, or where.</li>
+            <li><strong>Contact is only outside links</strong> (Gmail, LinkedIn, GitHub, WhatsApp). There's no form and no "Copy email" button.</li>
+            <li>No space for recommendations. You could add LinkedIn recommendations here (no placeholders on a live site).</li>
+          </ul>
+        </div>
+        <div class="finding">
+          <span class="sev med"><i></i>Medium · search &amp; sharing</span>
+          <h3>Search and link previews</h3>
+          <ul>
+            <li><strong>No meta description, no social preview tags, no preview image:</strong> shared links on LinkedIn and WhatsApp show no preview.</li>
+            <li><strong>The favicon link is empty</strong>, and there's no structured data describing you as a person.</li>
+            <li><strong><code>/sitemap.xml</code> returns the homepage</strong>, and every unknown address returns status 200 with the default card ("Did you forget to add the page to the router?").</li>
+          </ul>
+        </div>
+        <div class="finding">
+          <span class="sev med"><i></i>Medium · accessibility &amp; polish</span>
+          <h3>Small things that cost trust</h3>
+          <ul>
+            <li><strong>The profile photo has no <code>alt</code> text</strong>, and <code>maximum-scale=1</code> stops people zooming on phones.</li>
+            <li><strong>Typos in the Experience intro:</strong> "From Product deliver… building softwares a daily life style."</li>
+            <li><strong>The profile photo is 448 KB</strong>, more than three times the size of the whole JavaScript bundle (126 KB). A WebP version around 60 KB would load faster.</li>
+            <li>Navigation has no Contact or Projects anchor on mobile apart from the "Let's talk" link. Eventify is mentioned without a link.</li>
+          </ul>
+        </div>
+        <div class="finding">
+          <span class="sev low"><i></i>Low · repository</span>
+          <h3>Repo hygiene</h3>
+          <ul>
+            <li><code>node_modules/</code> and <code>dist/</code> are committed to the repo. Cloudflare installs and builds on its own, so both can go into <code>.gitignore</code>.</li>
+            <li>The README still says to "replace the canonical/OG URLs", which haven't been added yet.</li>
+          </ul>
+        </div>
+        <div class="finding">
+          <span class="sev low"><i></i>Opportunity</span>
+          <h3>Worth considering later</h3>
+          <ul>
+            <li><strong>An Arabic (right-to-left) version:</strong> you're a native speaker, and Kasbly serves Arabic-speaking markets.</li>
+            <li><strong>A short write-up of your LoRA and continual-learning research</strong>, with a chart. It makes your research interest concrete.</li>
+            <li>Certifications, if you have any, such as Google Cloud. None are listed now, so the mockups don't invent any.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top:44px" class="eyebrow">Which gaps each direction fixes</div>
+      <div class="tablewrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Gap</th><th>01 Case-study story</th><th>02 Recruiter fit check</th><th>03 Work explorer</th><th>04 Fit check + explorer</th></tr></thead>
+          <tbody>
+            <tr><td>Case studies with visuals &amp; results</td><td class="y">Full case-study page for every project</td><td>"Why this fits" line per item</td><td class="y">Overview + system design tabs</td><td class="y">Detail tabs + "Why this fits" line</td></tr>
+            <tr><td>Kasbly front and centre</td><td class="y">Featured case study</td><td class="y">First for AI and full-stack roles</td><td class="y">Selected by default</td><td class="y">Selected by default, with the "Current role" star</td></tr>
+            <tr><td>Role positioning + availability</td><td class="y">Rewritten hero</td><td class="y">Role picker drives the whole page</td><td class="y">Intro band</td><td class="y">Role picker + intro band</td></tr>
+            <tr><td>CV download + contact form</td><td class="y">Yes</td><td class="y">Yes, role pre-filled</td><td class="y">Yes</td><td class="y">Yes, role pre-filled</td></tr>
+            <tr><td>Real numbers</td><td class="y">Numbers strip</td><td>Match counts</td><td class="y">Numbers row</td><td class="y">Numbers row + match counts</td></tr>
+            <tr><td>Recommendations slot</td><td class="y">Empty slot</td><td class="y">Empty slot</td><td class="y">Empty slot</td><td class="y">Empty slot</td></tr>
+            <tr><td>Branded "not found" state</td><td class="y">Case study not found</td><td>Empty search state</td><td>Empty filter state</td><td class="y">Empty filter state</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:hsl(var(--muted-fg));font-size:14px;margin-top:18px">Every mockup uses only real facts from your current site and the Kasbly work. Screenshots, results we don't know yet and recommendations are clearly marked placeholders. Fill them in before anything goes live.</p>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Mockups for review only. Not linked from the live site.</div></footer>
+<script>
+  const btn = document.getElementById('theme');
+  btn.addEventListener('click', () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  });
+</script>
+</body>
+</html>

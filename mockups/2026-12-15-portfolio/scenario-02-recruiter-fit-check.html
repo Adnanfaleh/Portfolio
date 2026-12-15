@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<!--
+  Scenario 02 — "Recruiter fit check" (Guided, flow-first)
+  Thesis: the page asks one question — "What are you hiring for?" — and reshapes itself in place to show
+  only the proof that matters for that role, ending in a one-step way to get in touch.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adnan Faleh — Software engineer · Fit check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* System: Display Space Grotesk 500/600 (tight -.04/-.07em) / Body Manrope / Mono DM Mono 11px .12em caps eyebrows
+   · ink slate 218 28% 16% on warm sand 42 35% 95% · one action colour teal 168 41% 34% · coral only for dots
+   · cards 1rem–1.5rem radius, 1px border, no shadows · pills fully rounded · 8pt grid · tabular nums
+   · signature move: FLIP re-rank of evidence cards + segmented match meter (≤300ms)
+   · discipline: no gradients, no emoji, no left-border cards, no fake metrics */
+:root{
+  --background:42 35% 95%; --foreground:218 28% 16%; --card:44 32% 98%; --border:38 20% 84%;
+  --primary:168 41% 34%; --primary-fg:42 35% 95%; --secondary:34 45% 89%; --muted:42 25% 90%;
+  --muted-fg:215 13% 40%; --accent:14 72% 56%; --destructive:0 65% 45%; --input:38 20% 80%;
+  --gold:#e4c283; --eyebrow-dark:#95c4b4;
+  --panel-bg:hsl(var(--foreground)); --panel-fg:hsl(var(--background));
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-io:cubic-bezier(.77,0,.175,1); --rise:cubic-bezier(.2,.7,.2,1);
+  color-scheme:light;
+}
+html.dark{
+  --background:218 28% 13%; --foreground:42 35% 95%; --card:218 24% 17%; --border:218 17% 29%;
+  --primary:168 41% 54%; --primary-fg:218 28% 13%; --secondary:218 20% 22%; --muted:218 20% 22%;
+  --muted-fg:215 15% 68%; --accent:14 72% 62%; --destructive:0 70% 66%; --input:218 17% 33%;
+  --panel-bg:hsl(var(--card)); --panel-fg:hsl(var(--foreground));
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:auto}
+body{margin:0;background:hsl(var(--background));color:hsl(var(--foreground));font:400 16px/1.6 Manrope,sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .25s ease,color .25s ease}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;font-weight:600;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{flex-shrink:0}
+.eyebrow{font:500 11px/1.4 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
+.muted{color:hsl(var(--muted-fg))}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 40px}
+:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:4px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid transparent;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap;transition:transform .25s var(--rise),background-color .2s ease,border-color .2s ease,color .2s ease}
+.btn:hover{transform:translateY(-3px)} .btn:active{transform:translateY(-1px) scale(.98)}
+.btn-primary{background:hsl(var(--primary));color:hsl(var(--primary-fg))}
+.btn-outline{border-color:hsl(var(--border));background:hsl(var(--background)/.7)}
+.btn-outline:hover{border-color:hsl(var(--primary)/.6);color:hsl(var(--primary))}
+.btn-ghost{background:none;border:0;color:hsl(var(--primary));padding:0 12px}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;border:1px solid hsl(var(--border));background:hsl(var(--background));color:hsl(var(--muted-fg));transition:color .2s ease,border-color .2s ease}
+.icon-btn:hover{color:hsl(var(--primary));border-color:hsl(var(--primary)/.5)}
+
+/* Header */
+.site-header{position:sticky;top:0;z-index:40;border-bottom:1px solid hsl(var(--border)/.8);background:hsl(var(--background)/.9);backdrop-filter:blur(12px)}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:44px}
+.mono-badge{display:grid;place-items:center;width:36px;height:36px;border-radius:999px;background:hsl(var(--primary));color:hsl(var(--primary-fg));font:700 14px 'Space Grotesk'}
+.brand-name{font-weight:800;font-size:14px;letter-spacing:-.01em;white-space:nowrap}
+.brand-sub{font-weight:400;color:hsl(var(--muted-fg));margin-left:6px}
+.nav{display:flex;gap:28px}
+.nav a{font-size:14px;font-weight:600;color:hsl(var(--muted-fg));text-decoration:none;min-height:44px;display:inline-flex;align-items:center;transition:color .2s ease}
+.nav a:hover{color:hsl(var(--primary))}
+.hdr-actions{display:flex;align-items:center;gap:10px}
+.menu-btn{display:none}
+.mnav{border-top:1px solid hsl(var(--border));padding:8px 20px 12px;display:grid}
+.mnav a{min-height:48px;display:flex;align-items:center;font-weight:600;text-decoration:none;border-radius:8px;padding:0 8px}
+.mnav[hidden]{display:none}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;padding-top:48px;padding-bottom:40px;animation:rise .65s var(--rise) both}
+.photo{position:relative;width:132px;height:132px}
+.photo img{width:132px;height:132px;border-radius:999px;object-fit:cover;object-position:center 65%;border:6px solid hsl(var(--card));box-shadow:0 0 0 1px hsl(var(--border));background:hsl(var(--secondary))}
+.photo::after{content:"";position:absolute;right:2px;top:10px;width:12px;height:12px;border-radius:999px;background:hsl(var(--accent))}
+.hero h1{font-size:clamp(2.5rem,5vw,4rem);line-height:.95;letter-spacing:-.065em;margin-top:10px}
+.lede{margin-top:14px;max-width:44rem;font-size:18px;line-height:1.6;color:hsl(var(--muted-fg))}
+.lede strong{color:hsl(var(--foreground));font-weight:700}
+.facts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:20px;font-size:14px;font-weight:600;color:hsl(var(--muted-fg))}
+.facts > span{display:inline-flex;align-items:center;gap:7px}
+.langs{display:inline!important}
+.avail{color:hsl(var(--foreground));background:hsl(var(--primary)/.09);border:1px solid hsl(var(--primary)/.25);border-radius:999px;padding:6px 14px 6px 12px}
+.dot{position:relative;width:8px;height:8px;border-radius:999px;background:hsl(var(--primary))}
+.dot::after{content:"";position:absolute;inset:0;border-radius:999px;background:hsl(var(--primary));animation:pulse 1.8s var(--ease-out) infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.55}to{transform:scale(2.8);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* Question block */
+.ask{position:relative;overflow:hidden;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:1.5rem;padding:36px 40px 28px;animation:rise .65s .1s var(--rise) both}
+.rings{position:absolute;right:-90px;top:-150px;width:360px;height:360px;border-radius:999px;border:1px solid hsl(var(--primary)/.14);pointer-events:none}
+.rings::before,.rings::after{content:"";position:absolute;border-radius:999px;border:1px solid hsl(var(--primary)/.14)}
+.rings::before{inset:36px}.rings::after{inset:72px}
+.rings i{position:absolute;left:34%;bottom:8px;width:9px;height:9px;border-radius:999px;background:hsl(var(--accent))}
+.ask h2{font-size:clamp(2rem,4vw,3.25rem);line-height:1;letter-spacing:-.06em;margin-top:12px}
+.ask .prompt{margin-top:12px;max-width:40rem;color:hsl(var(--muted-fg))}
+.roles{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:24px;padding:6px;border:1px solid hsl(var(--border));border-radius:1.25rem;background:hsl(var(--background))}
+.role{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:84px;padding:14px 14px 12px;border:1px solid transparent;border-radius:.9rem;background:none;text-align:left;transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .16s var(--ease-out)}
+.role:hover{border-color:hsl(var(--primary)/.45);background:hsl(var(--card))}
+.role:active{transform:scale(.97)}
+.role .r-icon{color:hsl(var(--primary));display:flex;align-items:center;justify-content:space-between;width:100%}
+.role .r-check{display:none}
+.role .r-label{font-weight:800;font-size:15px;line-height:1.25;letter-spacing:-.01em}
+.role .r-count{font:500 11px/1.4 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--muted-fg))}
+.role[aria-pressed="true"]{background:hsl(var(--primary));color:hsl(var(--primary-fg));border-color:hsl(var(--primary))}
+.role[aria-pressed="true"] .r-icon,.role[aria-pressed="true"] .r-count{color:hsl(var(--primary-fg))}
+.role[aria-pressed="true"] .r-check{display:grid;place-items:center;width:20px;height:20px;border-radius:999px;background:hsl(var(--primary-fg));color:hsl(var(--primary))}
+.meter-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:20px;min-height:44px}
+.meter{display:flex;gap:4px}
+.meter span{width:14px;height:22px;border-radius:4px;border:1px solid hsl(var(--border));background:hsl(var(--muted));transform-origin:bottom;transition:background-color .1s ease,border-color .1s ease,transform .18s var(--ease-out)}
+.meter span.on{background:hsl(var(--primary));border-color:hsl(var(--primary));transform:scaleY(1.12)}
+.meter-text{font-size:15px;font-weight:600}
+.meter-text b{font-family:'Space Grotesk';font-size:20px;letter-spacing:-.03em}
+.meter-actions{margin-left:auto;display:flex;gap:4px}
+
+/* Shortlist */
+.section{padding:72px 0}
+.band{background:hsl(var(--secondary))}
+.sl-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px}
+.sl-head h2{font-size:clamp(2rem,4vw,3rem);line-height:1.02;letter-spacing:-.055em;margin-top:12px;max-width:40rem}
+.sl-head h2 em{font-style:normal;color:hsl(var(--primary))}
+.sl-sub{margin-top:10px;color:hsl(var(--muted-fg))}
+.tools{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.search label{display:block;margin-bottom:6px}
+.search-box{position:relative;display:flex;align-items:center;width:300px;max-width:100%}
+.search-box svg.s-ico{position:absolute;left:16px;color:hsl(var(--muted-fg));pointer-events:none}
+.search-box input{width:100%;height:48px;padding:0 48px 0 44px;border-radius:999px;border:1px solid hsl(var(--input));background:hsl(var(--card));font-size:15px;transition:border-color .2s ease}
+.search-box input:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:2px;border-color:hsl(var(--primary))}
+.search-box input::-webkit-search-cancel-button{display:none}
+.search-box .clear{position:absolute;right:2px;width:44px;height:44px;border:0;background:none;border-radius:999px;display:grid;place-items:center;color:hsl(var(--muted-fg))}
+.results-note{min-height:24px;margin-bottom:12px;font-size:14px;font-weight:600;color:hsl(var(--muted-fg))}
+.list{list-style:none;margin:0;padding:0;position:relative;display:grid;gap:16px}
+.list.ranked::before{content:"";position:absolute;left:18px;top:20px;bottom:20px;width:1px;background:hsl(var(--border))}
+.ev{display:grid;grid-template-columns:38px 1fr;gap:16px;position:relative}
+.ev[hidden]{display:none}
+.rank{z-index:1;display:grid;place-items:center;width:38px;height:38px;margin-top:20px;border-radius:999px;border:1px solid hsl(var(--border));background:hsl(var(--background));color:hsl(var(--primary));font:500 11px 'DM Mono';letter-spacing:.08em}
+.band .rank{background:hsl(var(--secondary))}
+.card{display:grid;grid-template-columns:1fr;gap:24px;border:1px solid hsl(var(--border));background:hsl(var(--card));border-radius:1.25rem;padding:24px 28px;min-width:0;transition:transform .28s ease,border-color .28s ease}
+.card:hover{transform:translateY(-3px);border-color:hsl(var(--primary)/.45)}
+.ev.top .card{grid-template-columns:1.25fr .9fr;border-color:hsl(var(--primary)/.45)}
+.card-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;color:hsl(var(--muted-fg))}
+.badge-top{display:none;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:hsl(var(--primary));color:hsl(var(--primary-fg))}
+.ev.top .badge-top{display:inline-flex}
+.card h3{margin-top:10px;font-size:1.5rem;line-height:1.1;letter-spacing:-.04em}
+.card h3 .sub{display:block;margin-top:4px;font:700 14px/1.4 Manrope;letter-spacing:0;color:hsl(var(--primary))}
+.outcome{margin-top:10px;font-size:15px;line-height:1.65;color:hsl(var(--muted-fg))}
+.outcome b{color:hsl(var(--foreground))}
+.why{display:none;gap:10px;margin-top:14px;padding:12px 14px;border-radius:.75rem;background:hsl(var(--primary)/.08);font-size:14px;line-height:1.55}
+.why svg{color:hsl(var(--primary));margin-top:2px}
+.why strong{color:hsl(var(--primary))}
+.ev.fits .why{display:flex}
+.stack{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--border));font-size:12px;font-weight:700;color:hsl(var(--muted-fg))}
+.chip svg{display:none}
+.chip.hit{border-color:hsl(var(--primary)/.5);background:hsl(var(--primary)/.1);color:hsl(var(--foreground))}
+.chip.hit svg{display:block;color:hsl(var(--primary))}
+.chip.qhit{outline:2px solid hsl(var(--accent));outline-offset:1px}
+.card-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid hsl(var(--border))}
+.ph{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px dashed hsl(var(--muted-fg)/.6);font:500 11px 'DM Mono';letter-spacing:.06em;color:hsl(var(--muted-fg))}
+.link-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;margin:-7px 0;border-radius:999px;font-weight:700;font-size:14px;color:hsl(var(--primary));text-decoration:none}
+.link-chip:hover{background:hsl(var(--primary)/.08)}
+.sketch{display:none;margin:0;align-self:stretch}
+.ev.top .sketch{display:flex;flex-direction:column}
+.sketch .frame{flex:1;display:grid;place-items:center;border:1px solid hsl(var(--border));border-radius:1rem;background:hsl(var(--background));padding:12px;min-height:200px}
+.sketch svg{width:100%;height:auto;max-height:230px}
+.sketch figcaption{margin-top:8px;text-align:right}
+.s-bg{fill:hsl(var(--card))}.s-ln{stroke:hsl(var(--border));fill:none;stroke-width:1.5}.s-mu{fill:hsl(var(--muted))}
+.s-se{fill:hsl(var(--secondary))}.s-pr{fill:hsl(var(--primary))}.s-ac{fill:hsl(var(--accent))}.s-prl{stroke:hsl(var(--primary));fill:none;stroke-width:2.5}
+.disclose{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;margin-top:24px;padding:0 20px;border:1px solid hsl(var(--border));border-radius:1rem;background:hsl(var(--background));text-align:left;transition:border-color .2s ease}
+.disclose:hover{border-color:hsl(var(--primary)/.5)}
+.disclose .d-l{display:flex;align-items:center;gap:12px;font-weight:700}
+.disclose svg.chev{transition:transform .2s var(--ease-out);color:hsl(var(--muted-fg))}
+.disclose[aria-expanded="true"] svg.chev{transform:rotate(180deg)}
+#restList{margin-top:16px}
+#restList .card{padding:18px 24px}
+#restList .card h3{font-size:1.25rem}
+.empty{display:grid;justify-items:center;gap:12px;text-align:center;padding:48px 24px;border:1px dashed hsl(var(--border));border-radius:1.25rem;background:hsl(var(--card))}
+.empty .e-ico{display:grid;place-items:center;width:52px;height:52px;border-radius:999px;background:hsl(var(--muted));color:hsl(var(--muted-fg))}
+.empty h3{font-size:1.5rem;letter-spacing:-.04em}
+.empty .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+
+/* Skills */
+.skills-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:48px}
+.skills-grid h2{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.055em;line-height:1.02;margin-top:12px}
+.sk-group{margin-top:24px}
+.sk-group .eyebrow{color:hsl(var(--primary))}
+.sk-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sk{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid hsl(var(--border));background:hsl(var(--background));font-size:14px;font-weight:700;transition:border-color .2s ease,background-color .2s ease,color .2s ease}
+.sk:hover{border-color:hsl(var(--primary)/.6)}
+.sk svg{display:none}
+.has-role .sk{color:hsl(var(--muted-fg));background:transparent;border-style:dashed}
+.has-role .sk.on{color:hsl(var(--foreground));background:hsl(var(--card));border:1px solid hsl(var(--primary));}
+.sk.on svg{display:block;color:hsl(var(--primary))}
+.side-card{border:1px solid hsl(var(--border));background:hsl(var(--background));border-radius:1rem;padding:20px 22px}
+.side-card + .side-card{margin-top:12px}
+.side-card p{margin-top:8px;font-size:14px;line-height:1.6}
+.side-card.on{border-color:hsl(var(--primary))}
+.tag-on{display:none;align-items:center;gap:4px;color:hsl(var(--primary))}
+.side-card.on .tag-on{display:inline-flex}
+.recs{margin-top:48px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:24px 28px;border:1.5px dashed hsl(var(--muted-fg)/.5);border-radius:1.25rem}
+.recs h3{font-size:1.25rem;letter-spacing:-.03em;margin-top:6px}
+
+/* Next step (dark panel) */
+.panel{position:relative;overflow:hidden;border-radius:2rem;background:var(--panel-bg);color:var(--panel-fg);padding:56px;display:grid;grid-template-columns:.9fr 1.1fr;gap:48px}
+.panel .rings2{position:absolute;left:-120px;bottom:-200px;width:440px;height:440px;border-radius:999px;border:1px solid color-mix(in srgb,var(--panel-fg) 15%,transparent);pointer-events:none}
+.panel .rings2::before,.panel .rings2::after{content:"";position:absolute;border-radius:999px;border:1px solid color-mix(in srgb,var(--panel-fg) 10%,transparent)}
+.panel .rings2::before{inset:44px}.panel .rings2::after{inset:88px}
+.panel > *{position:relative}
+.panel h2{font-size:clamp(2.4rem,5vw,4rem);line-height:.98;letter-spacing:-.06em;margin-top:14px}
+.panel .p-copy{margin-top:16px;opacity:.75;max-width:28rem}
+.panel :focus-visible{outline-color:var(--gold)}
+.p-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.btn-dk{border-color:color-mix(in srgb,var(--panel-fg) 28%,transparent);color:var(--panel-fg);background:none}
+.btn-dk:hover{border-color:var(--panel-fg)}
+.btn-gold{background:var(--gold);color:hsl(218 28% 16%)}
+html.dark .btn-gold{background:hsl(var(--primary));color:hsl(var(--primary-fg))}
+.email-line{margin-top:18px;font:500 12px 'DM Mono';letter-spacing:.06em;opacity:.7}
+.form{display:grid;gap:6px;align-content:start}
+.re{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:10px;padding:10px 14px;border-radius:.9rem;background:color-mix(in srgb,var(--panel-fg) 8%,transparent);font-size:14px}
+.re .linkbtn{background:none;border:0;color:var(--eyebrow-dark);font-weight:700;min-height:44px;padding:0 6px;margin:-12px 0;text-decoration:underline;text-underline-offset:3px}
+.form label{font-size:14px;font-weight:700;margin-top:10px}
+.form label span{font-weight:500;opacity:.65}
+.form input,.form textarea{width:100%;min-height:48px;padding:12px 16px;border-radius:.9rem;border:1px solid color-mix(in srgb,var(--panel-fg) 28%,transparent);background:color-mix(in srgb,var(--panel-fg) 6%,transparent);color:var(--panel-fg);font-size:15px}
+.form textarea{resize:vertical;line-height:1.55}
+.form input:focus-visible,.form textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.form [aria-invalid="true"]{border-color:#f08a7a;border-width:2px}
+.err{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#f5a597}
+.err[hidden]{display:none}
+html:not(.dark) .err{color:#ffb1a3}
+.send-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:16px}
+.send-row .hint{font-size:13px;opacity:.65}
+.spin{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sent{display:grid;gap:12px;align-content:center;justify-items:start;padding:32px;border-radius:1.25rem;background:color-mix(in srgb,var(--panel-fg) 8%,transparent)}
+.sent[hidden]{display:none}
+.sent .ok{display:grid;place-items:center;width:48px;height:48px;border-radius:999px;background:var(--gold);color:hsl(218 28% 16%)}
+html.dark .sent .ok{background:hsl(var(--primary));color:hsl(var(--primary-fg))}
+.sent h3{font-size:1.75rem;letter-spacing:-.04em}
+
+footer{border-top:1px solid hsl(var(--border));margin-top:72px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;font-size:13px;color:hsl(var(--muted-fg))}
+.foot a{color:hsl(var(--primary));font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,16px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:999px;background:hsl(var(--foreground));color:hsl(var(--background));font-size:14px;font-weight:700;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:900px){
+  .roles{grid-template-columns:repeat(2,1fr)}
+  .roles .role:last-child{grid-column:1/-1;min-height:60px}
+  .ev.top .card{grid-template-columns:1fr}
+  .skills-grid,.panel{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .wrap{padding:0 20px}
+  .nav,.brand-sub,.cv-label-long{display:none}
+  .menu-btn{display:grid}
+  .hero{grid-template-columns:auto 1fr;gap:18px;padding-top:28px;padding-bottom:28px}
+  .photo,.photo img{width:84px;height:84px}
+  .photo img{border-width:4px}
+  .hero-text{display:contents}
+  .hero-head{align-self:center}
+  .lede,.facts{grid-column:1/-1;margin-top:0}
+  .lede{font-size:16px}
+  .facts{gap:8px 16px}
+  .ask{padding:28px 20px 20px;border-radius:1.25rem}
+  .rings{right:-170px;top:-220px}
+  .hdr-actions{gap:6px}
+  .hdr .btn-primary{padding:0 16px}
+  .role{min-height:76px;padding:12px}
+  .meter span{width:12px}
+  .meter-actions{margin-left:0}
+  .section{padding:56px 0}
+  .search-box{width:100%}
+  .tools,.search{width:100%}
+  .ev{grid-template-columns:1fr}
+  .rank{display:none}
+  .list.ranked::before{display:none}
+  .card{padding:20px}
+  .panel{padding:36px 22px;border-radius:1.5rem}
+  .recs{padding:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="sr-only" href="#fit">Skip to the fit check</a>
+<header class="site-header">
+  <div class="wrap hdr">
+    <a class="brand" href="#top" aria-label="Adnan Faleh, back to top"><span class="mono-badge">AF</span><span class="brand-name">Adnan Faleh<span class="brand-sub">| software engineer</span></span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#fit" data-jump>Fit check</a><a href="#shortlist" data-jump>Evidence</a><a href="#skills" data-jump>Skills</a><a href="#next" data-jump>Contact</a>
+    </nav>
+    <div class="hdr-actions">
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch to dark mode"></button>
+      <a class="btn btn-primary cv-link" href="/Adnan-Faleh-CV.pdf" download><span data-icon="download"></span><span><span class="cv-label-long">Download </span>CV<span class="sr-only"> (PDF)</span></span></a>
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mnav" aria-label="Open navigation menu"><span data-icon="menu"></span></button>
+    </div>
+  </div>
+  <nav class="mnav" id="mnav" aria-label="Mobile navigation" hidden>
+    <a href="#fit" data-jump>Fit check</a><a href="#shortlist" data-jump>Evidence</a><a href="#skills" data-jump>Skills</a><a href="#next" data-jump>Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- 1 · Compact hero -->
+  <section class="wrap hero" aria-labelledby="name">
+    <div class="photo"><img src="https://adnanfaleh.site/Profile.png" width="132" height="132" alt="Portrait of Adnan Faleh"></div>
+    <div class="hero-text">
+      <div class="hero-head">
+        <div class="eyebrow" style="color:hsl(var(--primary))">Software engineer · Full stack · Cloud · Applied AI</div>
+        <h1 id="name">Adnan Faleh</h1>
+      </div>
+      <p class="lede">I build AI product features end to end — right now the post composer and video pipeline at <strong>Kasbly</strong>, on NestJS, Next.js and an LLM router.</p>
+      <div class="facts">
+        <!-- Availability is editable copy: update when status changes. -->
+        <span class="avail" data-editable="availability"><span class="dot" aria-hidden="true"></span>Open to full-time roles · Remote or Istanbul</span>
+        <span><span data-icon="pin" style="color:hsl(var(--accent))"></span>Istanbul, Türkiye</span>
+        <span class="langs">Arabic <span class="muted" style="font-weight:500">native</span> · English <span class="muted" style="font-weight:500">fluent</span> · Turkish <span class="muted" style="font-weight:500">intermediate</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · The question -->
+  <section class="wrap" id="fit" aria-labelledby="askTitle">
+    <div class="ask">
+      <div class="rings" aria-hidden="true"><i></i></div>
+      <div class="eyebrow" style="color:hsl(var(--primary))">Fit check · one question</div>
+      <h2 id="askTitle">What are you hiring for?</h2>
+      <p class="prompt" id="askPrompt">Pick a role and this page re-ranks itself around it: matching work rises to the top with a reason why. Nothing is hidden — the rest stays one click away.</p>
+      <div class="roles" id="roles" role="group" aria-label="Role you are hiring for" aria-describedby="askPrompt"></div>
+      <div class="meter-row">
+        <div class="meter" id="meter" aria-hidden="true"></div>
+        <p class="meter-text" id="meterText" aria-live="polite"></p>
+        <div class="meter-actions">
+          <button type="button" class="btn btn-ghost" id="clearRole" hidden><span data-icon="reset"></span>Clear choice</button>
+          <a class="btn btn-ghost" href="#shortlist" data-jump id="seeList"><span id="seeLabel">See the evidence</span> <span data-icon="down"></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Shortlist -->
+  <section class="section" id="shortlist" aria-labelledby="slTitle">
+    <div class="wrap">
+      <div class="sl-head">
+        <div>
+          <div class="eyebrow" id="slEyebrow" style="color:hsl(var(--primary))">All evidence · 11 items</div>
+          <h2 id="slTitle">Everything Adnan has shipped, strongest first.</h2>
+          <p class="sl-sub" id="slSub">Pick a role above to rank this list for your opening.</p>
+        </div>
+        <div class="tools">
+          <button type="button" class="btn btn-outline" id="shareBtn" hidden><span data-icon="link"></span><span id="shareLabel">Copy link to this shortlist</span></button>
+          <div class="search" role="search">
+            <label for="q" class="eyebrow muted">Search a skill</label>
+            <div class="search-box">
+              <span data-icon="search" class="s-ico-wrap"></span>
+              <input id="q" type="search" placeholder="Try redis, flutter, azure…" autocomplete="off" spellcheck="false" aria-describedby="resultsNote">
+              <button type="button" class="clear" id="qClear" aria-label="Clear search" hidden><span data-icon="x"></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="results-note" id="resultsNote" aria-live="polite"></p>
+      <ol class="list ranked" id="matchList" aria-labelledby="slTitle"></ol>
+      <div id="restWrap" hidden>
+        <button type="button" class="disclose" id="restBtn" aria-expanded="false" aria-controls="restList">
+          <span class="d-l"><span class="eyebrow muted">Also relevant</span><span id="restLabel">7 more items</span></span>
+          <span data-icon="chev" class="chev-wrap"></span>
+        </button>
+        <ul class="list" id="restList" hidden></ul>
+      </div>
+      <div class="empty" id="empty" hidden>
+        <span class="e-ico"><span data-icon="search"></span></span>
+        <h3 id="emptyTitle">Nothing mentions that yet</h3>
+        <p class="muted" style="max-width:30rem">Adnan's projects and roles don't list that skill. Try one he works with daily — or clear the search to see everything again.</p>
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="emptyClear"><span data-icon="x"></span>Clear search</button>
+          <button type="button" class="btn btn-outline" data-suggest="Redis">Redis</button>
+          <button type="button" class="btn btn-outline" data-suggest="Flutter">Flutter</button>
+          <button type="button" class="btn btn-outline" data-suggest="Azure">Azure</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Skills -->
+  <section class="section band" id="skills" aria-labelledby="skTitle">
+    <div class="wrap">
+      <div class="skills-grid">
+        <div id="skillsPanel">
+          <div class="eyebrow" style="color:hsl(var(--primary))" id="skEyebrow">Toolkit</div>
+          <h2 id="skTitle">Tools I work with</h2>
+          <p class="sl-sub" id="skSub">Tap any skill to see exactly where it was used.</p>
+          <div id="skGroups"></div>
+        </div>
+        <aside aria-label="Education and research">
+          <div class="side-card"><div class="eyebrow muted">Education</div><p><b>Software Engineering</b><br><span class="muted">Istanbul Aydın University</span></p></div>
+          <div class="side-card" id="researchCard"><div class="eyebrow" style="color:hsl(var(--accent))">Research interest <span class="tag-on"><span data-icon="check" data-size="12"></span>matches</span></div><p class="muted">Catastrophic forgetting and continual learning: how models adapt to new tasks without losing what they already know.</p></div>
+          <div class="side-card"><div class="eyebrow muted">Teaching</div><p class="muted">Trains about <b style="color:hsl(var(--foreground))">35 team members a month</b> on Google Cloud at EARTECH.</p></div>
+        </aside>
+      </div>
+      <div class="recs" aria-labelledby="recTitle">
+        <div>
+          <div class="eyebrow muted">Recommendations · empty slot</div>
+          <h3 id="recTitle">Add a LinkedIn recommendation</h3>
+          <p class="muted" style="font-size:14px;margin-top:4px">Reserved for real quotes from colleagues. Nothing is shown until one is added.</p>
+        </div>
+        <a class="btn btn-outline" href="https://www.linkedin.com/in/adnan-faleh/" rel="noreferrer">See LinkedIn profile <span data-icon="arrow"></span><span class="sr-only">(opens in a new tab)</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Next step -->
+  <section class="section" id="next" aria-labelledby="nextTitle">
+    <div class="wrap">
+      <div class="panel">
+        <div class="rings2" aria-hidden="true"></div>
+        <div>
+          <div class="eyebrow" style="color:var(--eyebrow-dark)">Next step</div>
+          <h2 id="nextTitle">Seen enough?<br>Say hello.</h2>
+          <p class="p-copy" id="nextCopy">Send a short note and Adnan will reply by email. Prefer your own tools? Everything you need is right here.</p>
+          <div class="p-actions">
+            <a class="btn btn-dk cv-link" href="/Adnan-Faleh-CV.pdf" download><span data-icon="download"></span>Download CV (PDF)</a>
+            <button type="button" class="btn btn-dk" id="copyEmail"><span data-icon="copy"></span><span>Copy email</span></button>
+            <a class="btn btn-dk" href="https://www.linkedin.com/in/adnan-faleh/" rel="noreferrer"><span data-icon="linkedin"></span>LinkedIn<span class="sr-only"> (opens in a new tab)</span></a>
+            <a class="btn btn-dk" href="https://github.com/Adnanfaleh" rel="noreferrer"><span data-icon="github"></span>GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+            <a class="btn btn-dk" href="https://wa.me/qr/DFZGACKRPQGUG1" rel="noreferrer"><span data-icon="whatsapp"></span>WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+          <p class="email-line">adnanfaleh1010@gmail.com</p>
+        </div>
+        <div>
+          <form class="form" id="form" novalidate aria-labelledby="formTitle">
+            <h3 id="formTitle" class="sr-only">Message Adnan</h3>
+            <p class="re"><span style="opacity:.7">Re:</span> <b id="reRole">a software engineering role</b><button type="button" class="linkbtn" id="changeRole">Change</button></p>
+            <label for="fEmail">Your work email</label>
+            <input id="fEmail" name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="name@company.com" aria-describedby="fEmailErr">
+            <p class="err" id="fEmailErr" hidden><span data-icon="alert" data-size="16"></span><span>Enter an email like name@company.com so Adnan can reply.</span></p>
+            <label for="fCompany">Company <span>(optional)</span></label>
+            <input id="fCompany" name="company" autocomplete="organization" placeholder="Where you're hiring">
+            <label for="fMsg">Message</label>
+            <textarea id="fMsg" name="message" rows="5" aria-describedby="fMsgErr"></textarea>
+            <p class="err" id="fMsgErr" hidden><span data-icon="alert" data-size="16"></span><span>Add a line or two about the role.</span></p>
+            <div class="send-row">
+              <button type="submit" class="btn btn-gold" id="sendBtn"><span data-icon="send"></span><span>Send message</span></button>
+              <span class="hint">Goes straight to Adnan's inbox.</span>
+            </div>
+          </form>
+          <div class="sent" id="sent" hidden tabindex="-1" aria-live="polite">
+            <span class="ok"><span data-icon="check" data-size="22"></span></span>
+            <h3>Message sent.</h3>
+            <p style="opacity:.8" id="sentText">Adnan will reply to you by email.</p>
+            <button type="button" class="btn btn-dk" id="again">Write another message</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Adnan Faleh</span>
+    <span class="eyebrow">Built with curiosity · Istanbul, Türkiye</span>
+    <a href="#top" data-jump>Back to top ↑</a>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- Icons (lucide paths, inlined) ---------- */
+const P = {
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  arrow:'<path d="M7 7h10v10M7 17 17 7"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  copy:'<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  linkedin:'<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
+  github:'<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
+  whatsapp:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>',
+  down:'<path d="M12 5v14m-7-7 7 7 7-7"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  layers:'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  cpu:'<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',
+  cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+  menu:'<path d="M4 12h16M4 6h16M4 18h16"/>',
+  reset:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+  send:'<path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.63l-19 6.5a.5.5 0 0 0-.02.93l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/>',
+  loader:'<path d="M21 12a9 9 0 1 1-6.22-8.56"/>',
+  star:'<path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7-6.2-3.8-6.2 3.8 1.6-7L2 9.5l7.1-.6z"/>'
+};
+const icon = (n, s = 16, cls = '') => `<svg class="${cls}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+function hydrateIcons(root = document) {
+  root.querySelectorAll('[data-icon]').forEach(el => {
+    const n = el.dataset.icon; const cls = el.classList.contains('s-ico-wrap') ? 's-ico' : el.classList.contains('chev-wrap') ? 'chev' : '';
+    el.outerHTML = icon(n, +(el.dataset.size || 16), cls);
+  });
+}
+
+/* ---------- Real content (from the brief; no invented facts) ---------- */
+const ROLES = [
+  { id:'fullstack', label:'Full-stack engineer', short:'full-stack engineer', icon:'layers',
+    skills:['React','TypeScript','JavaScript','HTML/CSS','Python','Django','NestJS','Next.js','Prisma','PostgreSQL','Redis/BullMQ','API integration'],
+    rank:['kasbly','blulogix','eventify'] },
+  { id:'ai', label:'AI / LLM engineer', short:'AI / LLM engineer', icon:'cpu',
+    skills:['Python','LLM orchestration','promptfoo','Anthropic + OpenAI','TensorFlow','PyTorch','scikit-learn','NumPy','Matplotlib','NLP','Google ADK','Gemini','MiniLM','DistilBERT','Gradio'],
+    rank:['kasbly','gcp','recruit','soc','lora'] },
+  { id:'cloud', label:'Cloud & DevOps', short:'cloud & DevOps engineer', icon:'cloud',
+    skills:['Google Cloud','Cloud Run','IAM','Azure','Azure DevOps','Linux','SSH','Security fundamentals','Moodle'],
+    rank:['eartech','gcp'] },
+  { id:'mobile', label:'Mobile (Flutter)', short:'mobile (Flutter) engineer', icon:'phone',
+    skills:['Flutter','Riverpod','iOS','Android'],
+    rank:['metal','mevhibe'] },
+  { id:'all', label:'Show me everything', short:'software engineering', icon:'grid', skills:[], rank:[] }
+];
+const ITEMS = [
+  { id:'kasbly', kind:'Experience', meta:'Nov 2026 – Present · Remote', title:'Kasbly', sub:'Software Engineer · AI Product', sketch:'composer',
+    outcome:'<b>85 pull requests merged in the first month</b> on a multi-tenant AI sales & marketing platform for Arabic-speaking merchants.',
+    stack:['NestJS','Next.js','Prisma','PostgreSQL','Redis/BullMQ','LLM orchestration','Anthropic + OpenAI','promptfoo'],
+    keys:'bullmq queue llm router video pipeline e-commerce youtube prompt lab composer carousel voice-over',
+    why:{ fullstack:'Ships across the whole stack: NestJS services, Prisma/PostgreSQL data, BullMQ job queues and the Next.js post composer UI.',
+          ai:'Production LLM work, not demos: Anthropic + OpenAI behind an internal router, promptfoo eval loops and a Prompt Lab with a publish gate.' },
+    links:[{ph:'[add case study]'}] },
+  { id:'eartech', kind:'Experience', meta:'May 2025 – Present · Remote · Frisco, TX', title:'EARTECH', sub:'Technical Support and Training', sketch:'console',
+    outcome:'Hosts open-source systems on Azure and a self-hosted, customised Moodle; <b>trains ~35 team members monthly</b> on Google Cloud.',
+    stack:['Azure','Azure DevOps','Google Cloud','Moodle','Django'], keys:'epics features pbis training hosting',
+    why:{ cloud:'Runs real infrastructure: Azure-hosted systems, a self-hosted Moodle, Azure DevOps planning, and monthly Google Cloud training.' },
+    links:[{ph:'[add result, e.g. uptime or cost]'}] },
+  { id:'gcp', kind:'Project', meta:'Cloud + AI', title:'Google Cloud AI Technical Agent', sketch:'console',
+    outcome:'A task-delegating, multi-agent technical assistant deployed to Cloud Run with scoped IAM permissions and monitoring.',
+    stack:['Google ADK','Gemini','Cloud Run','IAM','Google Cloud'], keys:'multi-agent agents monitoring',
+    why:{ ai:'Multi-agent orchestration with Google ADK and Gemini: one agent delegates tasks to others.',
+          cloud:'Deployed to Cloud Run with least-privilege IAM scopes and monitoring built in from the start.' },
+    links:[{ph:'[add repo link]'}] },
+  { id:'recruit', kind:'Project', meta:'Applied AI', title:'AI Recruitment Intelligence Platform',
+    outcome:'Parses resumes and skills, scores weighted fit against a role, surfaces skill gaps and suggests interview prompts.',
+    stack:['Python','NLP','scikit-learn','MiniLM','Gradio'], keys:'tf-idf embeddings resume recruiter explainable',
+    why:{ ai:'Classic NLP and embeddings side by side (TF-IDF + MiniLM), with explainable recommendations instead of a black-box score.' },
+    links:[{ph:'[add demo link]'}] },
+  { id:'soc', kind:'Project', meta:'Applied AI', title:'AI Cybersecurity SOC Assistant',
+    outcome:'Classifies malicious traffic on UNSW-NB15, maps detections to MITRE ATT&CK, rates severity and finds similar incidents.',
+    stack:['Python','scikit-learn','MITRE ATT&CK','Gradio'], keys:'security unsw-nb15 dashboard classification',
+    why:{ ai:'End-to-end ML: trained and evaluated a traffic classifier, then turned predictions into an analyst-facing SOC dashboard.' },
+    links:[{ph:'[add demo link]'}] },
+  { id:'lora', kind:'Research', meta:'Continual learning', title:'Adaptive AI with LoRA and Continual Learning',
+    outcome:'A custom LoRA implementation compared with full fine-tuning on BANKING77 — measuring what a model forgets between tasks.',
+    stack:['PyTorch','DistilBERT','BANKING77'], keys:'lora fine-tuning catastrophic forgetting research',
+    why:{ ai:'Research depth: implemented LoRA from scratch and studied catastrophic forgetting during sequential learning.' },
+    links:[{ph:'[add write-up link]'}] },
+  { id:'metal', kind:'Project', meta:'Product · iOS & Android', title:'Metal Tracker', sketch:'phone',
+    outcome:'Gold & silver tracker with buy/sell history, live prices, portfolio valuation, profit and loss, and savings performance.',
+    stack:['Flutter','iOS','Android'], keys:'gold silver portfolio mobile app dart',
+    why:{ mobile:'A complete Flutter product for iOS and Android with live data and portfolio maths — and the source is public.' },
+    links:[{href:'https://github.com/Adnanfaleh/Metals_Tracker', label:'View source on GitHub'}] },
+  { id:'blulogix', kind:'Experience', meta:'Aug 2024 – May 2025 · Istanbul', title:'BluLogix', sub:'Front-End Developer Intern',
+    outcome:'Improved the React UI for the Maydan Trading project and maintained web interfaces integrated with backend services.',
+    stack:['React','API integration'], keys:'frontend front-end maydan trading',
+    why:{ fullstack:'Nine months shipping React UI against real backend services on a trading product.' }, links:[] },
+  { id:'mevhibe', kind:'Experience', meta:'Jul – Aug 2024 · Istanbul', title:'Mevhibe Technology', sub:'Mobile Application Developer Intern',
+    outcome:'Designed, debugged and tested internal Flutter apps that digitised HR and operations workflows and automated bill templates.',
+    stack:['Flutter'], keys:'mobile hr operations internal apps',
+    why:{ mobile:'Built, debugged and tested internal Flutter apps used by HR and operations staff.' }, links:[] },
+  { id:'tools98', kind:'Experience', meta:'Jul – Aug 2026 · Remote · Istanbul', title:'98 Tools', sub:'Posters and Interface Designer',
+    outcome:'Designed visual identity and accessible, user-centred interface standards.',
+    stack:['Visual identity','Accessible UI'], keys:'design posters accessibility', why:{}, links:[] },
+  { id:'eventify', kind:'Project', meta:'Also contributed', title:'Eventify website',
+    outcome:'Front-end contribution to the Eventify event website.',
+    stack:['Front-end'], keys:'frontend events website',
+    why:{ fullstack:'Front-end work on a live event website, alongside the backend-heavy roles above.' }, links:[{ph:'[add live link]'}] }
+];
+const SKILL_GROUPS = [
+  ['Interface & product',['React','TypeScript','JavaScript','HTML/CSS']],
+  ['Full-stack & mobile',['Python','Django','NestJS','Next.js','Prisma','PostgreSQL','Redis/BullMQ','Flutter','Riverpod']],
+  ['Cloud & operations',['Google Cloud','Cloud Run','IAM','Azure','Azure DevOps','Linux','SSH']],
+  ['AI & data',['LLM orchestration','promptfoo','TensorFlow','PyTorch','scikit-learn','NumPy','Matplotlib','NLP']],
+  ['Security',['Security fundamentals','MITRE ATT&CK']]
+];
+const SKETCH = {
+  composer:`<svg viewBox="0 0 320 200" role="img" aria-label="Sketch of the post composer: idea chat on the left, generated designs on the right"><rect class="s-bg" x="1" y="1" width="318" height="198" rx="12"/><rect class="s-ln" x="1" y="1" width="318" height="198" rx="12"/><path class="s-ln" d="M1 26h318"/><circle class="s-ac" cx="16" cy="14" r="4"/><circle class="s-mu" cx="30" cy="14" r="4"/><circle class="s-mu" cx="44" cy="14" r="4"/><rect class="s-se" x="14" y="40" width="96" height="22" rx="8"/><rect class="s-mu" x="30" y="70" width="80" height="16" rx="8"/><rect class="s-se" x="14" y="94" width="88" height="30" rx="8"/><rect class="s-mu" x="14" y="160" width="96" height="24" rx="12"/><rect class="s-pr" x="128" y="40" width="54" height="72" rx="8"/><rect class="s-se" x="190" y="40" width="54" height="72" rx="8"/><rect class="s-se" x="252" y="40" width="54" height="72" rx="8"/><path class="s-prl" d="M140 92l10-12 10 8 12-16"/><rect class="s-mu" x="128" y="124" width="178" height="10" rx="5"/><rect class="s-mu" x="128" y="142" width="120" height="10" rx="5"/><rect class="s-pr" x="236" y="160" width="70" height="24" rx="12"/></svg>`,
+  console:`<svg viewBox="0 0 320 200" role="img" aria-label="Sketch of a cloud console with service status rows"><rect class="s-bg" x="1" y="1" width="318" height="198" rx="12"/><rect class="s-ln" x="1" y="1" width="318" height="198" rx="12"/><path class="s-ln" d="M1 26h318M90 26v173"/><circle class="s-ac" cx="16" cy="14" r="4"/><circle class="s-mu" cx="30" cy="14" r="4"/><rect class="s-pr" x="14" y="40" width="62" height="12" rx="6"/><rect class="s-mu" x="14" y="62" width="50" height="10" rx="5"/><rect class="s-mu" x="14" y="80" width="56" height="10" rx="5"/><rect class="s-mu" x="14" y="98" width="44" height="10" rx="5"/><g><rect class="s-se" x="104" y="40" width="202" height="34" rx="8"/><circle class="s-pr" cx="120" cy="57" r="5"/><rect class="s-mu" x="134" y="52" width="110" height="10" rx="5"/></g><g><rect class="s-se" x="104" y="82" width="202" height="34" rx="8"/><circle class="s-pr" cx="120" cy="99" r="5"/><rect class="s-mu" x="134" y="94" width="80" height="10" rx="5"/></g><g><rect class="s-se" x="104" y="124" width="202" height="34" rx="8"/><circle class="s-ac" cx="120" cy="141" r="5"/><rect class="s-mu" x="134" y="136" width="130" height="10" rx="5"/></g><rect class="s-mu" x="104" y="170" width="90" height="12" rx="6"/></svg>`,
+  phone:`<svg viewBox="0 0 320 200" role="img" aria-label="Sketch of the Metal Tracker app: portfolio value with a price line"><rect class="s-bg" x="100" y="4" width="120" height="192" rx="18"/><rect class="s-ln" x="100" y="4" width="120" height="192" rx="18"/><rect class="s-mu" x="142" y="12" width="36" height="6" rx="3"/><rect class="s-mu" x="114" y="32" width="50" height="8" rx="4"/><rect class="s-pr" x="114" y="46" width="78" height="16" rx="5"/><path class="s-prl" d="M114 110l16-10 14 6 16-22 14 8 18-16"/><path class="s-ln" d="M114 120h92"/><rect class="s-se" x="114" y="132" width="92" height="22" rx="7"/><circle class="s-ac" cx="125" cy="143" r="5"/><rect class="s-se" x="114" y="160" width="92" height="22" rx="7"/><circle class="s-mu" cx="125" cy="171" r="5"/></svg>`
+};
+
+/* ---------- State ---------- */
+const state = { role:null, q:'', restOpen:false, msgDirty:false };
+const $ = s => document.querySelector(s);
+const roleById = id => ROLES.find(r => r.id === id);
+const norm = s => s.toLowerCase().trim();
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const art = w => /^[aeiou]/i.test(w) || /^AI/.test(w) ? 'an' : 'a';
+const pad = n => String(n).padStart(2, '0');
+
+/* ---------- Build static DOM once (cards keep identity for FLIP) ---------- */
+const cards = new Map();
+function buildCards() {
+  ITEMS.forEach(it => {
+    const li = document.createElement('li');
+    li.className = 'ev'; li.dataset.id = it.id;
+    const links = it.links.map(l => l.href
+      ? `<a class="link-chip" href="${l.href}" rel="noreferrer">${icon('github',15)}${l.label}<span class="sr-only"> (opens in a new tab)</span>${icon('arrow',14)}</a>`
+      : `<span class="ph">${esc(l.ph)}</span>`).join('');
+    li.innerHTML = `<span class="rank" aria-hidden="true"></span>
+      <article class="card" aria-labelledby="t-${it.id}">
+        <div>
+          <div class="card-top"><span class="eyebrow">${it.kind} · ${esc(it.meta)}</span><span class="badge-top eyebrow">${icon('star',11)}<span class="bt-text">Top match</span></span></div>
+          <h3 id="t-${it.id}">${esc(it.title)}${it.sub ? `<span class="sub">${esc(it.sub)}</span>` : ''}</h3>
+          <p class="outcome">${it.outcome}</p>
+          <p class="why">${icon('check',16)}<span><strong>Why this fits: </strong><span class="why-text"></span></span></p>
+          <ul class="stack" aria-label="Stack">${it.stack.map(s => `<li class="chip" data-skill="${esc(s)}">${icon('check',12)}${esc(s)}<span class="sr-only hit-sr"></span></li>`).join('')}</ul>
+          ${links ? `<div class="card-foot">${links}</div>` : ''}
+        </div>
+        ${it.sketch ? `<figure class="sketch"><div class="frame">${SKETCH[it.sketch]}</div><figcaption class="eyebrow muted">Screenshot placeholder</figcaption></figure>` : ''}
+      </article>`;
+    cards.set(it.id, li);
+  });
+}
+function buildRoles() {
+  const wrap = $('#roles');
+  wrap.innerHTML = ROLES.map(r => {
+    const n = r.id === 'all' ? ITEMS.length : r.rank.length;
+    return `<button type="button" class="role" data-role="${r.id}" aria-pressed="false" tabindex="-1">
+      <span class="r-icon">${icon(r.icon,20)}<span class="r-check">${icon('check',13)}</span></span>
+      <span class="r-label">${r.label}</span>
+      <span class="r-count num">${r.id === 'all' ? `All ${n} items` : `${n} matching items`}</span></button>`;
+  }).join('');
+  wrap.addEventListener('click', e => { const b = e.target.closest('.role'); if (b) choose(b.dataset.role); });
+  wrap.addEventListener('keydown', e => {
+    const btns = [...wrap.querySelectorAll('.role')]; const i = btns.indexOf(document.activeElement);
+    if (i < 0) return;
+    const map = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 };
+    let j = null;
+    if (e.key in map) j = (i + map[e.key] + btns.length) % btns.length;
+    if (e.key === 'Home') j = 0; if (e.key === 'End') j = btns.length - 1;
+    if (j === null) return;
+    e.preventDefault(); btns.forEach(b => b.tabIndex = -1); btns[j].tabIndex = 0; btns[j].focus();
+  });
+  $('#meter').innerHTML = ITEMS.map(() => '<span></span>').join('');
+}
+function buildSkills() {
+  $('#skGroups').innerHTML = SKILL_GROUPS.map(([g, list]) => `<div class="sk-group"><div class="eyebrow">${g}</div><div class="sk-list">${
+    list.map(s => `<button type="button" class="sk" data-skill="${esc(s)}" aria-label="${esc(s)}: show where it was used">${icon('check',14)}${esc(s)}</button>`).join('')}</div></div>`).join('');
+  $('#skGroups').addEventListener('click', e => {
+    const b = e.target.closest('.sk'); if (!b) return;
+    const term = b.dataset.skill.split('/')[0];
+    setQuery(term); jumpTo('#shortlist');
+  });
+}
+
+/* ---------- FLIP: cards glide to their new slot (≤300ms) ---------- */
+function flip(mutate) {
+  if (reduceMotion()) { mutate(); return; }
+  const before = new Map();
+  cards.forEach((el, id) => { if (el.offsetParent) before.set(id, el.getBoundingClientRect()); });
+  mutate();
+  cards.forEach((el, id) => {
+    el.getAnimations().forEach(a => a.cancel());
+    if (!el.offsetParent) return;
+    const a = before.get(id), b = el.getBoundingClientRect();
+    if (a) {
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+      el.animate([{ transform:`translate(${dx}px,${dy}px)` }, { transform:'none' }], { duration:280, easing:'cubic-bezier(.77,0,.175,1)' });
+    } else {
+      el.animate([{ opacity:0, transform:'translateY(10px) scale(.98)' }, { opacity:1, transform:'none' }], { duration:240, easing:'cubic-bezier(.23,1,.32,1)' });
+    }
+  });
+}
+
+/* ---------- Render ---------- */
+function haystack(it) { return norm([it.title, it.sub || '', it.outcome.replace(/<[^>]+>/g,''), it.stack.join(' '), it.keys, it.meta].join(' ')); }
+function render(animate = true) {
+  const role = state.role ? roleById(state.role) : null;
+  const ranked = role && role.id !== 'all';
+  const q = norm(state.q);
+  const visible = it => !q || haystack(it).includes(q);
+  const matchIds = ranked ? role.rank : ITEMS.map(i => i.id);
+  const restIds = ranked ? ITEMS.map(i => i.id).filter(id => !role.rank.includes(id)) : [];
+  const skillSet = new Set((ranked ? role.skills : []).map(norm));
+
+  const mutate = () => {
+    const ml = $('#matchList'), rl = $('#restList');
+    let n = 0, topSet = false;
+    matchIds.forEach(id => {
+      const li = cards.get(id), it = ITEMS.find(i => i.id === id), show = visible(it);
+      ml.appendChild(li); li.hidden = !show;
+      if (show) n++;
+      li.querySelector('.rank').textContent = pad(n);
+      const isTop = show && !topSet && !q; if (isTop) topSet = true;
+      li.classList.toggle('top', isTop && !!it.sketch);
+      li.querySelector('.bt-text').textContent = ranked ? 'Top match' : 'Current role';
+      li.classList.toggle('fits', ranked && !!it.why[role.id]);
+      li.querySelector('.why-text').textContent = ranked ? (it.why[role.id] || '') : '';
+    });
+    let rn = 0;
+    restIds.forEach(id => {
+      const li = cards.get(id), it = ITEMS.find(i => i.id === id), show = visible(it);
+      rl.appendChild(li); li.hidden = !show; if (show) rn++;
+      li.classList.remove('top', 'fits');
+      li.querySelector('.rank').textContent = '';
+    });
+    cards.forEach(li => li.querySelectorAll('.chip').forEach(c => {
+      const s = norm(c.dataset.skill), hit = skillSet.has(s);
+      c.classList.toggle('hit', hit);
+      c.querySelector('.hit-sr').textContent = hit ? ' (matches the role)' : '';
+      c.classList.toggle('qhit', !!q && s.includes(q));
+    }));
+    // disclosure for non-matching items
+    const restOpen = state.restOpen || (!!q && n === 0 && rn > 0);
+    $('#restWrap').hidden = !(ranked && rn > 0);
+    $('#restList').hidden = !restOpen;
+    $('#restBtn').setAttribute('aria-expanded', String(restOpen));
+    $('#restLabel').textContent = `${rn} more ${rn === 1 ? 'item' : 'items'} · ${restOpen ? 'hide' : 'show'}`;
+    // empty state
+    const total = n + rn;
+    $('#empty').hidden = total > 0;
+    $('#matchList').hidden = n === 0;
+    $('#emptyTitle').textContent = `Nothing mentions “${state.q.trim()}” yet`;
+    $('#resultsNote').textContent = q ? (total ? `${total} ${total === 1 ? 'item mentions' : 'items mention'} “${state.q.trim()}”${ranked && rn && !restOpen ? ` · ${rn} in Also relevant` : ''}` : '') : '';
+  };
+  animate ? flip(mutate) : mutate();
+
+  // role buttons (roving tabindex)
+  document.querySelectorAll('.role').forEach((b, i) => {
+    const on = b.dataset.role === state.role;
+    b.setAttribute('aria-pressed', String(on));
+    b.tabIndex = (state.role ? on : i === 0) ? 0 : -1;
+  });
+  // match meter — counts real tags, no percentages
+  const m = ranked ? role.rank.length : ITEMS.length;
+  const projects = ranked ? role.rank.filter(id => ITEMS.find(i => i.id === id).kind !== 'Experience').length : 0;
+  [...$('#meter').children].forEach((c, i) => {
+    c.style.transitionDelay = reduceMotion() ? '0ms' : `${i * 16}ms`;
+    c.classList.toggle('on', !!state.role && i < m);
+  });
+  $('#meterText').innerHTML = !state.role
+    ? `No role picked yet — showing all <b class="num">${ITEMS.length}</b> items.`
+    : ranked
+      ? `<b class="num">${m}</b> of <span class="num">${ITEMS.length}</span> items match ${art(role.short)} ${esc(role.short)} · <span class="muted">${m - projects} ${m - projects === 1 ? 'job' : 'jobs'}, ${projects} ${projects === 1 ? 'project' : 'projects'}</span>`
+      : `Showing all <b class="num">${ITEMS.length}</b> items, strongest first.`;
+  $('#clearRole').hidden = !state.role;
+  $('#seeList').className = 'btn ' + (state.role ? 'btn-primary' : 'btn-ghost');
+  $('#seeLabel').textContent = ranked ? `See the ${m} ${m === 1 ? 'match' : 'matches'}` : 'See the evidence';
+
+  // headings
+  $('#slEyebrow').textContent = ranked ? `Your shortlist · ${role.label}` : `All evidence · ${ITEMS.length} items`;
+  $('#slTitle').innerHTML = ranked ? `Proof for ${art(role.short)} <em>${esc(role.short)}</em>, ranked.` : 'Everything Adnan has shipped, strongest first.';
+  $('#slSub').textContent = ranked ? `${m} matching ${m === 1 ? 'item' : 'items'} first, each with the reason it fits. The other ${ITEMS.length - m} wait under Also relevant.` : 'Pick a role above to rank this list for your opening.';
+  $('#shareBtn').hidden = !ranked;
+
+  // skills panel
+  $('#skillsPanel').classList.toggle('has-role', ranked);
+  document.querySelectorAll('.sk').forEach(b => {
+    const on = skillSet.has(norm(b.dataset.skill));
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-label', `${b.dataset.skill}${on ? ' (used for this role)' : ''}: show where it was used`);
+  });
+  const hits = ranked ? [...document.querySelectorAll('.sk.on')].length : 0;
+  $('#skEyebrow').textContent = ranked ? `Toolkit · ${hits} skills for ${role.label}` : 'Toolkit';
+  $('#skSub').textContent = ranked ? 'Skills for this role are ticked; the rest are dimmed but still clickable.' : 'Tap any skill to see exactly where it was used.';
+  $('#researchCard').classList.toggle('on', state.role === 'ai');
+
+  // contact form prefill
+  $('#reRole').textContent = state.role && state.role !== 'all' ? `${role.label} role` : 'a software engineering role';
+  if (!state.msgDirty) $('#fMsg').value = draftMessage();
+
+  // URL (shareable)
+  try {
+    const u = new URL(location.href);
+    state.role ? u.searchParams.set('role', state.role) : u.searchParams.delete('role');
+    history.replaceState(null, '', u);
+  } catch (e) { /* file:// may refuse; harmless */ }
+}
+function draftMessage() {
+  const r = state.role && state.role !== 'all' ? roleById(state.role) : null;
+  const co = $('#fCompany').value.trim();
+  const top = r ? ITEMS.find(i => i.id === r.rank[0]).title : null;
+  return `Hi Adnan — we're hiring ${r ? `${art(r.short)} ${r.short}` : 'a software engineer'}${co ? ` at ${co}` : ''}${top ? ` and your ${top} work stood out` : ''}. Are you open to a 20-minute call this week?`;
+}
+
+/* ---------- Actions ---------- */
+function choose(id) { state.role = state.role === id ? state.role : id; state.restOpen = false; render(); }
+function setQuery(v) { state.q = v; $('#q').value = v; $('#qClear').hidden = !v; render(); }
+function jumpTo(sel) {
+  const el = $(sel); if (!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY - 84;
+  window.scrollTo({ top: y, behavior: reduceMotion() ? 'auto' : 'smooth' });
+}
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.innerHTML = icon('check', 16) + `<span>${esc(msg)}</span>`; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove(); return ok;
+  }
+}
+function setTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  const b = $('#themeBtn'); b.innerHTML = icon(dark ? 'sun' : 'moon', 16);
+  b.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+}
+
+function wire() {
+  $('#clearRole').addEventListener('click', () => { state.role = null; render(); document.querySelector('.role').focus(); });
+  $('#restBtn').addEventListener('click', () => { state.restOpen = $('#restBtn').getAttribute('aria-expanded') !== 'true'; render(); });
+  $('#q').addEventListener('input', e => { state.q = e.target.value; $('#qClear').hidden = !state.q; render(); });
+  $('#q').addEventListener('keydown', e => { if (e.key === 'Escape' && state.q) setQuery(''); });
+  $('#qClear').addEventListener('click', () => { setQuery(''); $('#q').focus(); });
+  $('#emptyClear').addEventListener('click', () => { setQuery(''); $('#q').focus(); });
+  document.querySelectorAll('[data-suggest]').forEach(b => b.addEventListener('click', () => setQuery(b.dataset.suggest)));
+  $('#shareBtn').addEventListener('click', async () => {
+    const ok = await copyText(location.href.split('#')[0]);
+    $('#shareLabel').textContent = ok ? 'Link copied' : 'Copy failed — use the address bar';
+    toast(ok ? `Link copied — it opens on the ${roleById(state.role).label} shortlist` : 'Could not copy automatically');
+    setTimeout(() => $('#shareLabel').textContent = 'Copy link to this shortlist', 2200);
+  });
+  $('#copyEmail').addEventListener('click', async e => {
+    const b = e.currentTarget, ok = await copyText('adnanfaleh1010@gmail.com');
+    b.innerHTML = icon(ok ? 'check' : 'alert', 16) + `<span>${ok ? 'Copied' : 'Copy failed'}</span>`;
+    toast(ok ? 'adnanfaleh1010@gmail.com copied' : 'Select the address below to copy it');
+    setTimeout(() => b.innerHTML = icon('copy', 16) + '<span>Copy email</span>', 2000);
+  });
+  document.querySelectorAll('.cv-link').forEach(a => a.addEventListener('click', e => {
+    // Mockup only: the real site serves the PDF at /Adnan-Faleh-CV.pdf (file to be added).
+    e.preventDefault(); toast('Mockup: the CV PDF will download from /Adnan-Faleh-CV.pdf');
+  }));
+  document.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); $('#mnav').hidden = true; $('#menuBtn').setAttribute('aria-expanded', 'false');
+    jumpTo(a.getAttribute('href'));
+  }));
+  $('#menuBtn').addEventListener('click', () => {
+    const open = $('#mnav').hidden; $('#mnav').hidden = !open;
+    $('#menuBtn').setAttribute('aria-expanded', String(open));
+    $('#menuBtn').setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+    $('#menuBtn').innerHTML = icon(open ? 'x' : 'menu', 18);
+  });
+  $('#themeBtn').addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+  $('#changeRole').addEventListener('click', () => { jumpTo('#fit'); setTimeout(() => (document.querySelector('.role[tabindex="0"]') || document.querySelector('.role')).focus({ preventScroll:true }), 350); });
+
+  // Contact form — idle / invalid / sending (1.2s) / success.
+  // Real site: POST these fields to a form service (e.g. Formspree or a Cloudflare Worker) instead of the timeout.
+  const form = $('#form'), email = $('#fEmail'), msg = $('#fMsg');
+  $('#fCompany').addEventListener('input', () => { if (!state.msgDirty) msg.value = draftMessage(); });
+  msg.addEventListener('input', () => { state.msgDirty = true; setErr(msg, '#fMsgErr', false); });
+  email.addEventListener('input', () => { if (email.getAttribute('aria-invalid') === 'true' && validEmail(email.value)) setErr(email, '#fEmailErr', false); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const okE = validEmail(email.value), okM = msg.value.trim().length > 0;
+    setErr(email, '#fEmailErr', !okE); setErr(msg, '#fMsgErr', !okM);
+    if (!okE) { email.focus(); return; } if (!okM) { msg.focus(); return; }
+    const btn = $('#sendBtn'); btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+    btn.innerHTML = icon('loader', 16, 'spin') + '<span>Sending…</span>';
+    setTimeout(() => {
+      form.hidden = true; $('#sent').hidden = false;
+      $('#sentText').textContent = `Adnan will reply to ${email.value.trim()}. Your note mentioned the ${$('#reRole').textContent}.`;
+      $('#sent').focus();
+      btn.disabled = false; btn.removeAttribute('aria-busy'); btn.innerHTML = icon('send', 16) + '<span>Send message</span>';
+    }, 1200);
+  });
+  $('#again').addEventListener('click', () => {
+    form.reset(); state.msgDirty = false; msg.value = draftMessage();
+    $('#sent').hidden = true; form.hidden = false; email.focus();
+  });
+}
+const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+function setErr(input, sel, on) { input.setAttribute('aria-invalid', String(on)); $(sel).hidden = !on; }
+
+/* ---------- Boot ---------- */
+hydrateIcons();
+let stored = null; try { stored = localStorage.getItem('theme'); } catch (e) {}
+setTheme(stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+buildCards(); buildRoles(); buildSkills(); wire();
+const fromUrl = new URLSearchParams(location.search).get('role');
+if (roleById(fromUrl)) state.role = fromUrl;
+render(false);
+</script>
+</body>
+</html>
