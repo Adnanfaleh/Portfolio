@@ -41,6 +41,10 @@
   .band { background: hsl(var(--secondary)); }
   h2.display { font-size: clamp(2rem, 4vw, 3rem); margin: 10px 0 28px; }
   .scenarios { display: grid; gap: 20px; grid-template-columns: repeat(3, 1fr); }
+  .pick { display: grid; grid-template-columns: 1.25fr 1fr; margin-bottom: 28px; border-color: hsl(var(--primary) / .55); }
+  .pick .frame { height: auto; min-height: 340px; border-bottom: 0; border-right: 1px solid hsl(var(--border)); }
+  .pick .frame iframe { transform: scale(.42); }
+  .tag { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 4px 10px; border-radius: 999px; background: hsl(var(--primary)); color: hsl(var(--primary-fg)); font: 500 10.5px 'DM Mono'; letter-spacing: .1em; text-transform: uppercase; }
   .sc { display: flex; flex-direction: column; border: 1px solid hsl(var(--border)); border-radius: 1.5rem; background: hsl(var(--card)); overflow: hidden; transition: transform .25s cubic-bezier(.2,.7,.2,1), border-color .25s; }
   .sc:hover { transform: translateY(-4px); border-color: hsl(var(--primary) / .45); }
   .frame { position: relative; height: 260px; overflow: hidden; border-bottom: 1px solid hsl(var(--border)); background: hsl(var(--bg)); }
@@ -69,7 +73,7 @@
   td.y { color: hsl(var(--primary)); font-weight: 700; }
   .tablewrap { overflow-x: auto; border: 1px solid hsl(var(--border)); border-radius: 1rem; }
   footer { border-top: 1px solid hsl(var(--border)); padding: 24px 0; font-size: 12px; color: hsl(var(--muted-fg)); }
-  @media (max-width: 960px) { .scenarios, .findings { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .scenarios, .findings, .pick { grid-template-columns: 1fr; } .pick .frame { min-height: 260px; border-right: 0; border-bottom: 1px solid hsl(var(--border)); } .pick .frame iframe { transform: scale(.25); } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -92,8 +96,19 @@
 
   <section class="band" id="directions">
     <div class="wrap">
-      <div class="eyebrow">Three directions · same skin, different structure</div>
+      <div class="eyebrow">Four directions · same skin, different structure</div>
       <h2 class="display">Pick a direction</h2>
+      <article class="sc pick">
+        <div class="frame"><iframe src="scenario-04-fit-check-explorer.html" title="Preview of scenario 4" loading="lazy" tabindex="-1"></iframe></div>
+        <div class="body">
+          <span class="tag">Your pick · mix of 02 + 03</span>
+          <h3>04 · Fit check + work explorer</h3>
+          <p>The visitor first says what they're hiring for, and the two-pane work explorer below reorders itself around that answer. Proof and detail live in one place.</p>
+          <dl class="axes"><dt>Layout</dt><dd>Role picker above a list-and-detail explorer</dd><dt>Pick a role</dt><dd>The list reorders, the best match opens on the right</dd><dt>Signature</dt><dd>"Current role" and "Top match" stars, skill highlighting, ⌘K search</dd></dl>
+          <div class="best"><strong>Best for:</strong> recruiters and engineering leads on the same page.</div>
+          <a class="open" href="scenario-04-fit-check-explorer.html">Open scenario 04 →</a>
+        </div>
+      </article>
       <div class="scenarios">
         <article class="sc">
           <div class="frame"><iframe src="scenario-01-case-study-story.html" title="Preview of scenario 1" loading="lazy" tabindex="-1"></iframe></div>
@@ -197,15 +212,15 @@
       <div style="margin-top:44px" class="eyebrow">Which gaps each direction fixes</div>
       <div class="tablewrap" style="margin-top:14px">
         <table>
-          <thead><tr><th>Gap</th><th>01 Case-study story</th><th>02 Recruiter fit check</th><th>03 Work explorer</th></tr></thead>
+          <thead><tr><th>Gap</th><th>01 Case-study story</th><th>02 Recruiter fit check</th><th>03 Work explorer</th><th>04 Fit check + explorer</th></tr></thead>
           <tbody>
-            <tr><td>Case studies with visuals &amp; results</td><td class="y">Full case-study page for every project</td><td>"Why this fits" line per item</td><td class="y">Overview + system design tabs</td></tr>
-            <tr><td>Kasbly front and centre</td><td class="y">Featured case study</td><td class="y">First for AI and full-stack roles</td><td class="y">Selected by default</td></tr>
-            <tr><td>Role positioning + availability</td><td class="y">Rewritten hero</td><td class="y">Role picker drives the whole page</td><td class="y">Intro band</td></tr>
-            <tr><td>CV download + contact form</td><td class="y">Yes</td><td class="y">Yes, role pre-filled</td><td class="y">Yes</td></tr>
-            <tr><td>Real numbers</td><td class="y">Numbers strip</td><td>Match counts</td><td class="y">Numbers row</td></tr>
-            <tr><td>Recommendations slot</td><td class="y">Empty slot</td><td class="y">Empty slot</td><td class="y">Empty slot</td></tr>
-            <tr><td>Branded "not found" state</td><td class="y">Case study not found</td><td>Empty search state</td><td>Empty filter state</td></tr>
+            <tr><td>Case studies with visuals &amp; results</td><td class="y">Full case-study page for every project</td><td>"Why this fits" line per item</td><td class="y">Overview + system design tabs</td><td class="y">Detail tabs + "Why this fits" line</td></tr>
+            <tr><td>Kasbly front and centre</td><td class="y">Featured case study</td><td class="y">First for AI and full-stack roles</td><td class="y">Selected by default</td><td class="y">Selected by default, with the "Current role" star</td></tr>
+            <tr><td>Role positioning + availability</td><td class="y">Rewritten hero</td><td class="y">Role picker drives the whole page</td><td class="y">Intro band</td><td class="y">Role picker + intro band</td></tr>
+            <tr><td>CV download + contact form</td><td class="y">Yes</td><td class="y">Yes, role pre-filled</td><td class="y">Yes</td><td class="y">Yes, role pre-filled</td></tr>
+            <tr><td>Real numbers</td><td class="y">Numbers strip</td><td>Match counts</td><td class="y">Numbers row</td><td class="y">Numbers row + match counts</td></tr>
+            <tr><td>Recommendations slot</td><td class="y">Empty slot</td><td class="y">Empty slot</td><td class="y">Empty slot</td><td class="y">Empty slot</td></tr>
+            <tr><td>Branded "not found" state</td><td class="y">Case study not found</td><td>Empty search state</td><td>Empty filter state</td><td class="y">Empty filter state</td></tr>
           </tbody>
         </table>
       </div>
