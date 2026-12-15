@@ -414,7 +414,7 @@ footer{border-top:1px solid hsl(var(--border));margin-top:72px}
           <h3 id="recTitle">Add a LinkedIn recommendation</h3>
           <p class="muted" style="font-size:14px;margin-top:4px">Reserved for real quotes from colleagues. Nothing is shown until one is added.</p>
         </div>
-        <a class="btn btn-outline" href="https://www.linkedin.com/in/adnan-faleh/" target="_blank" rel="noreferrer">See LinkedIn profile <span data-icon="arrow"></span><span class="sr-only">(opens in a new tab)</span></a>
+        <a class="btn btn-outline" href="https://www.linkedin.com/in/adnan-faleh/" rel="noreferrer">See LinkedIn profile <span data-icon="arrow"></span><span class="sr-only">(opens in a new tab)</span></a>
       </div>
     </div>
   </section>
@@ -431,9 +431,9 @@ footer{border-top:1px solid hsl(var(--border));margin-top:72px}
           <div class="p-actions">
             <a class="btn btn-dk cv-link" href="/Adnan-Faleh-CV.pdf" download><span data-icon="download"></span>Download CV (PDF)</a>
             <button type="button" class="btn btn-dk" id="copyEmail"><span data-icon="copy"></span><span>Copy email</span></button>
-            <a class="btn btn-dk" href="https://www.linkedin.com/in/adnan-faleh/" target="_blank" rel="noreferrer"><span data-icon="linkedin"></span>LinkedIn<span class="sr-only"> (opens in a new tab)</span></a>
-            <a class="btn btn-dk" href="https://github.com/Adnanfaleh" target="_blank" rel="noreferrer"><span data-icon="github"></span>GitHub<span class="sr-only"> (opens in a new tab)</span></a>
-            <a class="btn btn-dk" href="https://wa.me/qr/DFZGACKRPQGUG1" target="_blank" rel="noreferrer"><span data-icon="whatsapp"></span>WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
+            <a class="btn btn-dk" href="https://www.linkedin.com/in/adnan-faleh/" rel="noreferrer"><span data-icon="linkedin"></span>LinkedIn<span class="sr-only"> (opens in a new tab)</span></a>
+            <a class="btn btn-dk" href="https://github.com/Adnanfaleh" rel="noreferrer"><span data-icon="github"></span>GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+            <a class="btn btn-dk" href="https://wa.me/qr/DFZGACKRPQGUG1" rel="noreferrer"><span data-icon="whatsapp"></span>WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
           </div>
           <p class="email-line">adnanfaleh1010@gmail.com</p>
         </div>
@@ -614,7 +614,7 @@ function buildCards() {
     const li = document.createElement('li');
     li.className = 'ev'; li.dataset.id = it.id;
     const links = it.links.map(l => l.href
-      ? `<a class="link-chip" href="${l.href}" target="_blank" rel="noreferrer">${icon('github',15)}${l.label}<span class="sr-only"> (opens in a new tab)</span>${icon('arrow',14)}</a>`
+      ? `<a class="link-chip" href="${l.href}" rel="noreferrer">${icon('github',15)}${l.label}<span class="sr-only"> (opens in a new tab)</span>${icon('arrow',14)}</a>`
       : `<span class="ph">${esc(l.ph)}</span>`).join('');
     li.innerHTML = `<span class="rank" aria-hidden="true"></span>
       <article class="card" aria-labelledby="t-${it.id}">

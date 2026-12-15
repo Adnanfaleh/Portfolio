@@ -427,7 +427,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
         <div class="card"><div class="eyebrow muted">Languages</div><h3>Three, daily</h3><div class="langs"><span><b>Arabic</b>Native</span><span><b>English</b>Fluent</span><span><b>Turkish</b>Intermediate</span></div></div>
         <div class="card reco">
           <div><div class="eyebrow muted">Recommendations · slot is empty</div><h3>No recommendations published yet</h3><p>This space shows LinkedIn recommendations from managers and teammates once they’re added. Nothing here is made up.</p></div>
-          <a class="pill pill-ghost" href="https://www.linkedin.com/in/adnan-faleh/" target="_blank" rel="noreferrer"><svg class="i" width="16" height="16"><use href="#i-plus"/></svg>Add a LinkedIn recommendation<span class="sr"> (opens in a new tab)</span></a>
+          <a class="pill pill-ghost" href="https://www.linkedin.com/in/adnan-faleh/" rel="noreferrer"><svg class="i" width="16" height="16"><use href="#i-plus"/></svg>Add a LinkedIn recommendation<span class="sr"> (opens in a new tab)</span></a>
         </div>
       </div>
     </div>
@@ -443,9 +443,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
           <p class="lead">For full-time engineering roles, collaborations, or a conversation about systems and applied AI — my inbox is open.</p>
           <div class="cbtns">
             <button type="button" class="pill gold" id="copyEmail"><svg class="i" width="16" height="16"><use href="#i-copy"/></svg><span>Copy email</span></button>
-            <a class="pill out" href="https://www.linkedin.com/in/adnan-faleh/" target="_blank" rel="noreferrer"><svg class="i" width="15" height="15"><use href="#i-linkedin"/></svg>LinkedIn<span class="sr"> (opens in a new tab)</span></a>
-            <a class="pill out" href="https://github.com/Adnanfaleh" target="_blank" rel="noreferrer"><svg class="i" width="15" height="15"><use href="#i-github"/></svg>GitHub<span class="sr"> (opens in a new tab)</span></a>
-            <a class="pill out" href="https://wa.me/qr/DFZGACKRPQGUG1" target="_blank" rel="noreferrer"><svg class="i" width="15" height="15"><use href="#i-chat"/></svg>WhatsApp<span class="sr"> (opens in a new tab)</span></a>
+            <a class="pill out" href="https://www.linkedin.com/in/adnan-faleh/" rel="noreferrer"><svg class="i" width="15" height="15"><use href="#i-linkedin"/></svg>LinkedIn<span class="sr"> (opens in a new tab)</span></a>
+            <a class="pill out" href="https://github.com/Adnanfaleh" rel="noreferrer"><svg class="i" width="15" height="15"><use href="#i-github"/></svg>GitHub<span class="sr"> (opens in a new tab)</span></a>
+            <a class="pill out" href="https://wa.me/qr/DFZGACKRPQGUG1" rel="noreferrer"><svg class="i" width="15" height="15"><use href="#i-chat"/></svg>WhatsApp<span class="sr"> (opens in a new tab)</span></a>
           </div>
           <p class="email-line">adnanfaleh1010@gmail.com</p>
         </div>
@@ -645,7 +645,7 @@ function flowHTML(it){
 function panelHTML(it){
   if(S.tab==='built') return flowHTML(it);
   if(S.tab==='stack'){
-    const links = it.links.map(([t,s,h])=>`<a class="lnk" href="${h}" target="_blank" rel="noreferrer"><span>${ic('github',18)} ${esc(t)}<small>${esc(s)}</small></span>${ic('up',18)}<span class="sr"> (opens in a new tab)</span></a>`).join('')
+    const links = it.links.map(([t,s,h])=>`<a class="lnk" href="${h}" rel="noreferrer"><span>${ic('github',18)} ${esc(t)}<small>${esc(s)}</small></span>${ic('up',18)}<span class="sr"> (opens in a new tab)</span></a>`).join('')
       + (it.links.length<2?`<div class="lnk add"><span>${ic('link',18)} ${it.links.length?'Add a live demo link':'Add repo or demo link'}<small>Placeholder — nothing published yet</small></span>${ic('plus',18)}</div>`:'');
     return `<div class="eyebrow sub-h">Stack · hover to see where else it’s used, click to filter</div>
       <div class="dchips">${it.skills.map(s=>{const n=ITEMS.filter(x=>x.skills.includes(s)).length;return `<button type="button" class="chip tap" data-skill="${esc(s)}" aria-label="Filter the list by ${esc(s)}, used in ${n} ${n===1?'entry':'entries'}">${esc(s)}<span class="cnt" aria-hidden="true">${n}</span></button>`}).join('')}</div>

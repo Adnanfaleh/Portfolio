@@ -513,7 +513,7 @@ kbd{font:500 11px 'DM Mono';padding:3px 7px;border:1px solid hsl(var(--border));
       <div class="slot">
         <span class="ic" aria-hidden="true"><i data-i="user-plus"></i></span>
         <div><p style="font-weight:700">Empty slot — add a LinkedIn recommendation</p><p class="muted" style="font-size:14.5px;margin-top:4px">No quotes yet, so none are shown. Worked with Adnan? A two-line recommendation on LinkedIn lands here.</p>
-        <a class="btn btn-line" style="margin-top:14px" href="https://www.linkedin.com/in/adnan-faleh/" target="_blank" rel="noreferrer">Write one on LinkedIn <i data-i="arrow-up-right"></i><span class="sr">(opens in a new tab)</span></a></div>
+        <a class="btn btn-line" style="margin-top:14px" href="https://www.linkedin.com/in/adnan-faleh/" rel="noreferrer">Write one on LinkedIn <i data-i="arrow-up-right"></i><span class="sr">(opens in a new tab)</span></a></div>
       </div>
     </div>
   </section>
@@ -528,9 +528,9 @@ kbd{font:500 11px 'DM Mono';padding:3px 7px;border:1px solid hsl(var(--border));
         <p class="soft">Hiring for an engineering role, or want to talk systems and applied AI? Send a note — or grab my email and CV.</p>
         <div class="links">
           <button class="btn btn-gold" type="button" id="copyEmail"><i data-i="copy"></i><span>Copy email</span></button>
-          <a class="btn on-dark" href="https://www.linkedin.com/in/adnan-faleh/" target="_blank" rel="noreferrer"><i data-i="linkedin"></i>LinkedIn<span class="sr">(opens in a new tab)</span></a>
-          <a class="btn on-dark" href="https://github.com/Adnanfaleh" target="_blank" rel="noreferrer"><i data-i="github"></i>GitHub<span class="sr">(opens in a new tab)</span></a>
-          <a class="btn on-dark" href="https://wa.me/qr/DFZGACKRPQGUG1" target="_blank" rel="noreferrer"><i data-i="message-circle"></i>WhatsApp<span class="sr">(opens in a new tab)</span></a>
+          <a class="btn on-dark" href="https://www.linkedin.com/in/adnan-faleh/" rel="noreferrer"><i data-i="linkedin"></i>LinkedIn<span class="sr">(opens in a new tab)</span></a>
+          <a class="btn on-dark" href="https://github.com/Adnanfaleh" rel="noreferrer"><i data-i="github"></i>GitHub<span class="sr">(opens in a new tab)</span></a>
+          <a class="btn on-dark" href="https://wa.me/qr/DFZGACKRPQGUG1" rel="noreferrer"><i data-i="message-circle"></i>WhatsApp<span class="sr">(opens in a new tab)</span></a>
         </div>
         <p class="soft eyebrow" style="margin-top:24px;font-size:11px">adnanfaleh1010@gmail.com</p>
         <p class="sr" aria-live="polite" id="copyLive"></p>
@@ -752,7 +752,7 @@ function morph(el,from){
 const sec=(n,id,t,body)=>`<section class="csec" id="cs-${id}" aria-labelledby="h-${id}"><span class="eyebrow teal">${n}</span><h2 id="h-${id}">${t}</h2>${body}</section>`;
 function caseHTML(p){
  const i=P.indexOf(p),nx=P[(i+1)%P.length];
- const links=p.links.length?`<div class="outs">${p.links.map(l=>`<a class="btn btn-teal" href="${l.href}" target="_blank" rel="noreferrer"><i data-i="github"></i>${l.label}<span class="sr">(opens in a new tab)</span></a>`).join('')}</div>`
+ const links=p.links.length?`<div class="outs">${p.links.map(l=>`<a class="btn btn-teal" href="${l.href}" rel="noreferrer"><i data-i="github"></i>${l.label}<span class="sr">(opens in a new tab)</span></a>`).join('')}</div>`
   :`<div class="outs"><span class="todo"><i data-i="link"></i>&nbsp;Add demo or repo link</span></div>${p.linkHint?`<p class="muted" style="font-size:14.5px">${p.linkHint}</p>`:''}`;
  const toc=[['01','context','Context'],['02','role','My role'],['03','built','What I built'],['04','stack','Stack'],['05','outcome','Outcome'],['06','links','Links']];
  return `<div class="crumbs"><button class="btn btn-line" type="button" id="backBtn"><i data-i="arrow-left"></i>Back to all work</button>
